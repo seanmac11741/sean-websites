@@ -2,67 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
 
 describe('Phase 32 — Tools Page & Flowstate Timer', () => {
-  // === Todo 1: /tools index page ===
-  describe('Tools index page', () => {
-    it('exists at src/pages/tools/index.astro', () => {
-      expect(existsSync('src/pages/tools/index.astro')).toBe(true);
-    });
-
-    it('imports Layout and Nav components', () => {
-      const page = readFileSync('src/pages/tools/index.astro', 'utf-8');
-      expect(page).toContain("import Layout from");
-      expect(page).toContain("import Nav from");
-    });
-
-    it('passes a title to Layout', () => {
-      const page = readFileSync('src/pages/tools/index.astro', 'utf-8');
-      expect(page).toContain('Tools');
-    });
-
-    it('has a card grid container', () => {
-      const page = readFileSync('src/pages/tools/index.astro', 'utf-8');
-      expect(page).toContain('grid');
-    });
-
-    it('has a card linking to /tools/flowstate-timer', () => {
-      const page = readFileSync('src/pages/tools/index.astro', 'utf-8');
-      expect(page).toContain('/tools/flowstate-timer');
-    });
-
-    it('has a title and description for the flowstate timer card', () => {
-      const page = readFileSync('src/pages/tools/index.astro', 'utf-8');
-      expect(page).toContain('Flowstate Timer');
-    });
-  });
-
-  // === Todo 2: Tools link in Nav ===
-  describe('Nav has Tools link', () => {
-    const nav = readFileSync('src/components/Nav.astro', 'utf-8');
-
-    it('has a desktop Tools link pointing to /tools', () => {
-      expect(nav).toContain('href="/tools"');
-    });
-
-    it('has Tools link text in desktop nav', () => {
-      const desktopSection = nav.split('Mobile Menu Button')[0];
-      expect(desktopSection).toContain('Tools');
-    });
-
-    it('has Tools link in mobile nav', () => {
-      const mobileSection = nav.split('mobile-menu')[1];
-      expect(mobileSection).toContain('/tools');
-      expect(mobileSection).toContain('Tools');
-    });
-
-    it('Tools link appears between Blog and Admin in desktop nav', () => {
-      const blogIdx = nav.indexOf('href="/blog"');
-      const toolsIdx = nav.indexOf('href="/tools"');
-      const adminIdx = nav.indexOf('id="admin-nav-link"');
-      expect(toolsIdx).toBeGreaterThan(blogIdx);
-      expect(toolsIdx).toBeLessThan(adminIdx);
-    });
-  });
-
   // === Todo 3: Flowstate timer page scaffold ===
   describe('Flowstate timer page', () => {
     it('exists at src/pages/tools/flowstate-timer.astro', () => {

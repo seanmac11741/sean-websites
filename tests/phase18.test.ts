@@ -9,14 +9,6 @@ describe('18a — index.astro wiring', () => {
   it('imports Presentations component', () => {
     expect(index).toContain("import Presentations from");
   });
-
-  it('renders Presentations between About and Skills', () => {
-    const aboutIdx = index.indexOf('<About />');
-    const presentationsIdx = index.indexOf('<Presentations />');
-    const skillsIdx = index.indexOf('<Skills />');
-    expect(presentationsIdx).toBeGreaterThan(aboutIdx);
-    expect(presentationsIdx).toBeLessThan(skillsIdx);
-  });
 });
 
 describe('18b — Nav link', () => {

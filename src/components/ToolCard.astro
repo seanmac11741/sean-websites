@@ -1,0 +1,168 @@
+---
+/**
+ * The shared Tool Card, used by the homepage Tools section and /tools.
+ *
+ * The whole card is the link. Its preview area is decorative (aria-hidden) and
+ * carries `data-tool-preview="<kind>"` (cube | royale | stars): a live preview
+ * script finds its cards with `[data-tool-preview="<kind>"]`, appends its own
+ * element there, and sets `data-live` on the preview area once it draws, which
+ * hides the still frame (`[data-tool-still]`). The card (`[data-tool-card]`)
+ * carries `data-hovered` while the pointer is over it.
+ */
+import type { Tool } from '../lib/showcase';
+
+interface Props {
+  tool: Tool;
+}
+
+const { tool } = Astro.props;
+---
+
+<a href={tool.href} class="tool-card group" data-tool-card aria-label={tool.name} aria-describedby={`tool-desc-${tool.preview}`}>
+  <div class="tool-card__preview" data-tool-preview={tool.preview} aria-hidden="true">
+    <div class="tool-card__still" data-tool-still>
+      {tool.preview === 'cube' && (
+        <svg viewBox="0 0 120 120" class="w-28 h-28">
+          <g stroke="#0A0A0F" stroke-width="2" stroke-linejoin="round">
+            {/* Top face */}
+            <polygon points="60,14 100,36 60,58 20,36" fill="#f8fafc" />
+            <polyline points="73.3,21.3 33.3,43.3" fill="none" />
+            <polyline points="86.7,28.7 46.7,50.7" fill="none" />
+            <polyline points="46.7,21.3 86.7,43.3" fill="none" />
+            <polyline points="33.3,28.7 73.3,50.7" fill="none" />
+            {/* Left face */}
+            <polygon points="20,36 60,58 60,106 20,84" fill="#22c55e" />
+            <polyline points="33.3,43.3 33.3,91.3" fill="none" />
+            <polyline points="46.7,50.7 46.7,98.7" fill="none" />
+            <polyline points="20,52 60,74" fill="none" />
+            <polyline points="20,68 60,90" fill="none" />
+            {/* Right face */}
+            <polygon points="60,58 100,36 100,84 60,106" fill="#ef4444" />
+            <polyline points="73.3,50.7 73.3,98.7" fill="none" />
+            <polyline points="86.7,43.3 86.7,91.3" fill="none" />
+            <polyline points="60,74 100,52" fill="none" />
+            <polyline points="60,90 100,68" fill="none" />
+          </g>
+        </svg>
+      )}
+      {tool.preview === 'royale' && (
+        <div class="tool-card__royale">
+          <span style="left: 18%; top: 30%">🪨</span>
+          <span style="left: 62%; top: 22%">📄</span>
+          <span style="left: 40%; top: 58%">✂️</span>
+          <span style="left: 75%; top: 62%">🪨</span>
+          <span style="left: 12%; top: 70%">📄</span>
+        </div>
+      )}
+      {tool.preview === 'stars' && (
+        <svg viewBox="0 0 160 120" class="w-full h-full">
+          {[[12, 18], [40, 90], [70, 12], [130, 24], [150, 96], [100, 108], [24, 60], [140, 60], [88, 40], [56, 104]].map(([x, y]) => (
+            <circle cx={x} cy={y} r="1.2" fill="#e2e8f0" opacity="0.7" />
+          ))}
+          <circle cx="80" cy="60" r="30" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3" />
+          <circle cx="80" cy="60" r="30" fill="none" stroke="#818CF8" stroke-width="3" stroke-linecap="round"
+            stroke-dasharray="188.5" stroke-dashoffset="56" transform="rotate(-90 80 60)" />
+        </svg>
+      )}
+    </div>
+  </div>
+  <div class="p-6">
+    <h3 class="text-xl font-semibold text-white mb-2 transition-colors duration-200 group-hover:text-accent">{tool.name}</h3>
+    <p id={`tool-desc-${tool.preview}`} class="text-slate-400 text-sm leading-relaxed">{tool.description}</p>
+    <span class="mt-4 inline-block text-sm font-semibold text-accent">Open →</span>
+  </div>
+</a>
+
+<style>
+  .tool-card {
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    display: block;
+    overflow: hidden;
+    border-radius: 1rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background-color: var(--color-surface);
+    transform: perspective(800px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    transition:
+      transform 400ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 400ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+
+  .tool-card:hover {
+    border-color: rgb(129 140 248 / 0.6);
+    box-shadow: 0 0 0 1px rgb(129 140 248 / 0.35), 0 12px 48px -8px rgb(129 140 248 / 0.45);
+  }
+
+  .tool-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    box-shadow: 0 12px 48px -8px rgb(129 140 248 / 0.45);
+  }
+
+  .tool-card__preview {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, rgb(129 140 248 / 0.12), transparent 70%), #0A0A0F;
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  }
+
+  .tool-card__still {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tool-card__preview[data-live] .tool-card__still {
+    display: none;
+  }
+
+  .tool-card__royale {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .tool-card__royale span {
+    position: absolute;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tool-card {
+      transform: none;
+      transition:
+        box-shadow 400ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+</style>
+
+<script>
+  const MAX_TILT = 6;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-tool-card]').forEach((card) => {
+    card.addEventListener('pointerenter', () => {
+      card.dataset.hovered = '';
+    });
+    card.addEventListener('pointermove', (event) => {
+      if (reducedMotion.matches) return;
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      card.style.setProperty('--tilt-x', `${(-y * MAX_TILT * 2).toFixed(2)}deg`);
+      card.style.setProperty('--tilt-y', `${(x * MAX_TILT * 2).toFixed(2)}deg`);
+    });
+    card.addEventListener('pointerleave', () => {
+      delete card.dataset.hovered;
+      card.style.setProperty('--tilt-x', '0deg');
+      card.style.setProperty('--tilt-y', '0deg');
+    });
+  });
+</script>

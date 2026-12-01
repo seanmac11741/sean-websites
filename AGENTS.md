@@ -27,6 +27,21 @@ featured talk for an empty list). Add a talk by adding one entry. `src/component
 only renders what it returns; the event name is a link only when `eventLink` is set. Tests:
 `tests/lib/showcase.test.ts`; `tests/presentation-update.test.ts` checks the title-slide JPEGs.
 
+**Tools section:** the homepage's Tools section (`src/components/Tools.astro`, anchor `#tools`, between
+Presentations and the Footer, with "See all tools →") and `/tools` (`src/pages/tools/index.astro`, whose
+`<main>` is also `#tools`) both render one shared Tool Card (`src/components/ToolCard.astro`) per entry of
+`TOOLS` in `src/lib/showcase/tools.ts` (name, `href` under `/tools/`, one-line description, `preview` kind
+`cube` | `royale` | `stars`, listed in `PREVIEW_KINDS`). The nav's Tools link and the hero's "View my work ↓"
+point to `#tools`. The whole card is the link (accessible name = tool name, description via
+`aria-describedby`), with a `:focus-visible` ring; on hover it tilts toward the cursor (CSS vars
+`--tilt-x`/`--tilt-y`, none with reduced motion) and glows in the accent colour; transitions name
+`transform`, `box-shadow` and `border-color` with an ease-out `cubic-bezier(0.16, 1, 0.3, 1)`. **Preview
+mount contract:** the card's preview area is `[data-tool-preview="<kind>"]` (`aria-hidden`); it holds a
+still frame (`[data-tool-still]`). A live preview script finds its areas by kind, appends its own
+element, and sets `data-live` on the area once it draws, which hides the still frame. The card
+(`[data-tool-card]`) carries `data-hovered` while the pointer is over it. Tests:
+`tests/lib/showcase-tools.test.ts`.
+
 **RPS Royale artwork:** `public/images/rps-royale/sheet.png` is the production
 128 px-cell atlas. When replacing or validating it, see
 `docs/art/rps-royale/README.md` for the source art, animation preview, and
