@@ -1,15 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --color-accent: #818CF8;
-  --color-dark: #0A0A0F;
-  --color-surface: #111118;
-  --color-muted: #64748b;
+  /* Type: a display face for headings, a quieter sans for everything else. */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Section headings (h2): one size everywhere, fluid between phone and desktop. */
+  --text-title: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.035em;
+  /* The paragraph that opens a section. */
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.6;
+
+  /* Colour: a warm near-black ground, warm off-white ink, one chartreuse accent. */
+  --color-accent: #D0F25C;
+  --color-dark: #0B0B0A;
+  --color-surface: #151513;
+  --color-line: #2A2A26;
+  --color-ink: #EEEDE6;
+  --color-ink-soft: #B4B3AA;
+  --color-muted: #8C8B83;
+
+  /* Space: one page gutter (equal left and right edges) and the gap under a section heading. */
+  --spacing-gutter: 2.5rem;
+  --spacing-heading: 3.5rem;
 }
 
 :root {
-  --accent: #818CF8;
-  --bg: #0A0A0F;
+  --accent: var(--color-accent);
+  --bg: var(--color-dark);
+  color-scheme: dark;
+  accent-color: var(--color-accent);
 }
 
 *, *::before, *::after {
@@ -18,13 +39,33 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: var(--color-line) var(--color-dark);
 }
 
 body {
-  background-color: #0A0A0F;
-  color: #e2e8f0;
-  font-family: "Inter", sans-serif;
+  background-color: var(--color-dark);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .timer-digit {

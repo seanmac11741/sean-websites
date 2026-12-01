@@ -37,7 +37,7 @@ Presentations and the Footer, with "See all tools →") and `/tools` (`src/pages
 tool pages, where a bare `#tools` points nowhere (tests: `tests/lib/showcase-nav.test.ts`). The hero's
 "View my work ↓" (homepage only) points to `#tools`. The whole card is the link (accessible name = tool name,
 description via `aria-describedby` on `tool-desc-<slug>`, the last segment of `href`), with a `:focus-visible` ring; on hover it tilts toward the cursor (CSS vars
-`--tilt-x`/`--tilt-y`, none with reduced motion) and glows in the accent colour; transitions name
+`--tilt-x`/`--tilt-y`, none with reduced motion) its border takes the accent colour and it lifts on a soft dark shadow; transitions name
 `transform`, `box-shadow` and `border-color` with an ease-out `cubic-bezier(0.16, 1, 0.3, 1)`. **Preview
 mount contract:** the card's preview area is `[data-tool-preview="<kind>"]` (`aria-hidden`); it holds a
 still frame (`[data-tool-still]`), hidden once the area has `data-live`. The still frames are built at
@@ -172,6 +172,7 @@ bun run dev        # dev server at localhost:4321
 bun run build      # builds to dist/
 bun run preview    # preview the dist/ build locally
 bun run test       # run vitest tests (vitest.config.ts skips .claude/** worktrees)
+bun scripts/screenshot-homepage.ts <out-dir> <label> [url]  # Playwright full-page homepage shots at 1440 and 390 wide (needs `bun run preview` running; not in tests or CI)
 ```
 
 ## CI/CD
@@ -191,9 +192,13 @@ PR / push to main
 
 All defined in `src/styles/global.css` via Tailwind 4 `@theme`:
 
-- **Accent color:** `#818CF8` (electric indigo) — `--color-accent`
-- **Background:** `#0A0A0F` (near-black) — `--color-dark`
-- **Font:** Inter (Google Fonts)
+- **Accent color:** `#D0F25C` (chartreuse) — `--color-accent`; reserved for primary actions, links, focus and the tool previews
+- **Background:** `#0B0B0A` (warm near-black) — `--color-dark`; cards on `--color-surface` (`#151513`), borders `--color-line` (`#2A2A26`)
+- **Ink:** `--color-ink` (`#EEEDE6`) for headings and lead text, `--color-ink-soft` (`#B4B3AA`) for body, `--color-muted` (`#8C8B83`) for metadata
+- **Fonts (Google Fonts):** Bricolage Grotesque for display (`font-display`: the hero name, section headings, card titles) and Instrument Sans for everything else (`--font-sans`, the default)
+- **Type scale:** `text-title` (every homepage section h2, fluid 2.5–4.25rem), `text-lead` (1.25rem, a section's opening paragraph); the hero name stays on Tailwind's `text-5xl`…`xl:text-8xl` (6rem max)
+- **Space:** every homepage section and the Nav use the same container, `max-w-6xl mx-auto px-6 sm:px-gutter` (`--spacing-gutter`, 2.5rem), so left and right edges match; `mb-heading` (`--spacing-heading`, 3.5rem) under each section heading; sections other than Latest Post are at least one screen tall from `md` up (one idea per screen)
+- **Browser surfaces:** `::selection`, `:focus-visible`, `accent-color` and `scrollbar-color` are themed from the tokens in `global.css`
 - **Dark theme only** (no light/dark toggle)
 
 ## Agent skills

@@ -68,7 +68,7 @@ const mountStars: MountPreview = (area) => {
     }
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = `700 ${Math.round(radius * 0.4)}px Inter, sans-serif`;
+    ctx.font = `700 ${Math.round(radius * 0.4)}px "Bricolage Grotesque", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(formatTime(Math.ceil(remaining * COUNTDOWN_SECONDS)), cx, cy);

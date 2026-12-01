@@ -62,3 +62,31 @@ Degraded run: single context, no detector (the launcher was not copied).
 
 ## Changes
 
+Screenshots: before `screenshots/before-*.png`, after `screenshots/after-*.png` (desktop 1440, mobile 390).
+
+| # | Change | Before | After | Why (skill · principle) |
+|---|---|---|---|---|
+| 1 | Display face | Inter 900 on every heading | Bricolage Grotesque 600–800 (`font-display`) for the hero name, section h2s and card titles | Impeccable `typeset` · "Persuade + Experience: display type may carry the voice"; craft floor · refuse unexamined defaults. Bricolage has an optical-size axis, so it tightens at 96px and stays open at 24px. |
+| 2 | Body face | Inter 400–900 | Instrument Sans 400–700 (`--font-sans`, the default) | Impeccable `typeset` · fewest families that make the hierarchy unmistakable: a quiet sans that doesn't compete with the display face. Only the weights used are loaded (variable ranges, `display=swap`). |
+| 3 | Type scale | Every h2 `text-4xl sm:text-5xl font-black` | `text-title` token (fluid 2.5→4.25rem, line-height 1, -0.035em) and `text-lead` (1.25rem/1.6) for opening paragraphs | Impeccable `typeset` · "a deliberate role scale, not arbitrary values"; role tokens named for purpose. Hero name kept at max 6rem with -0.04em tracking (craft floor: display max 6rem, tracking floor -0.04em). |
+| 4 | Line breaks | Default wrap | `text-wrap: balance` on h1–h3, `pretty` on paragraphs | Impeccable `typeset` · Line breaks. |
+| 5 | Accent | `#818CF8` (Tailwind indigo-400) | `#D0F25C` chartreuse | Impeccable `colorize` · choose hue from the product, never a category default; its slop checks flag indigo specifically. A signal-green reads "builder" on a near-black ground and has 15:1 contrast. |
+| 6 | Accent dosage | Accent on tagline, stat numbers, links, buttons, glows | Accent only on primary actions, links, focus, the tool previews and the typewriter cursor; headings and stats in ink | Impeccable `colorize` · "rarity gives an accent force"; "keep the primary action easy to find; don't spend its colour on decoration". |
+| 7 | Neutrals | Cool slate (`#0A0A0F` ground, `slate-300/400/500` text) | Warm near-black `#0B0B0A`, surface `#151513`, line `#2A2A26`, ink `#EEEDE6` / ink-soft `#B4B3AA` / muted `#8C8B83` tokens | Impeccable `colorize` · build roles, not a bag of swatches; tint neutrals toward the brand hue for cohesion. Muted is 5.3:1 on surface where `slate-500` was ~3.9:1 (Impeccable `audit` · contrast). |
+| 8 | Glow removed | Blurred accent halo behind the portrait, accent ring shadow; Tool Card hover glows accent | No halo; Tool Card hover keeps the accent border and lifts on a soft, offset dark shadow | Impeccable craft floor · "a zero-offset coloured halo is decoration; shadows carry an offset and a soft blur". |
+| 9 | Portrait | 320px circle with glow | 4:5 rounded rectangle on a 7/5 grid, right edge on the page edge | Taste rule 4 (equal edges) and Impeccable `layout` · structure matches content: the photo is an image, not an avatar. |
+| 10 | Equal edges | Nav content 72rem wide with its own padding; sections 69rem; Footer centred in `max-w-3xl` | Nav, every section and the Footer share `max-w-6xl mx-auto px-6 sm:px-gutter`; Footer is left-aligned | Taste house rule 4 · equal left and right content edges. |
+| 11 | One idea per screen | Sections sized by content, so the next heading peeks in | Hero `min-h-svh`; About, Presentations, Tools and Contact at least one screen tall from `md` up, content centred | Taste house rule 3 · one section per screen, no second heading peeking in. Phones keep natural height so nothing is padded with empty screens. |
+| 12 | Heading rhythm | `mb-16` under some headings, `mb-4` + `mb-12` under others | `mb-heading` (3.5rem) token under every section heading; more space above a heading than below | Impeccable `layout` · documented spacing scale; craft floor · more space above a heading than below. |
+| 13 | Featured talk | A half-width card alone in a two-column grid | A full-width feature: title slide on 7 columns, text on 5, display-face title | Impeccable `layout` · "are repeated cards genuinely equivalent, or a framework default?"; craft floor · refuse same-size cards as page structure. |
+| 14 | About facts row | `11+ / Wisconsin / AI & Cloud` in 3xl accent black, centred on phones | 2xl display ink, left-aligned, quieter | Impeccable craft floor · refuse the hero-metric template (big number, small label, accent). Kept, because the hover details (live timer, weather, AWS) are content. |
+| 15 | Contact section | Centred stack: CTA, socials, pitch, two buttons, copyright | Left-aligned: heading, lead, email CTA, socials; then one footer row with the site pitch, its two buttons and the copyright | Taste rule 3 (one idea: get in touch) and rule 4 (edges); Impeccable `layout` · group by meaning. |
+| 16 | Emoji icon | "☕ Buy me a coffee" | "Buy me a coffee" | Impeccable craft floor · no emoji standing in for an icon system. |
+| 17 | Buttons | `rounded-lg`, `transition-all`, hover `opacity-90` / `scale-110` on socials | Pill buttons, transitions name their properties, hover swaps colour, socials change colour only | Emil `emil-design-eng` / spec motion rules · name properties, never `all`. Side effect: `transition-all` was fighting GSAP's hero timeline and left the hero buttons and socials invisible; naming the properties fixed it (compare the before/after hero). Press states and easing are left for #63. |
+| 18 | Browser surfaces | Browser defaults | `::selection` in accent, `:focus-visible` accent ring, `accent-color`, `scrollbar-color`, `color-scheme: dark` | Impeccable craft floor · "Browser surfaces: the parts you did not draw still carry the design". |
+| 19 | Flowstate preview digits | Drawn in Inter | Drawn in Bricolage Grotesque | Follows change 1 so the canvas matches the page. |
+
+Not changed here (left for #63 or out of scope): GSAP reveal timings and easing, press states, the hero
+entrance and the one or two "moments" (Taste rule 5); the tool pages, blog and admin, though the shared
+tokens (accent, ground, fonts) flow through to them. The "Previous presentations" chevron is still a
+Unicode glyph.
