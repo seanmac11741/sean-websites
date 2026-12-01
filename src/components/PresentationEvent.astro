@@ -1,0 +1,27 @@
+---
+/**
+ * A Presentation's event and date, as the featured talk and the earlier talks
+ * both show it. The event name is a link only when the talk has an `eventLink`.
+ */
+import type { Presentation } from '../lib/showcase';
+
+interface Props {
+  presentation: Presentation;
+  class?: string;
+}
+
+const { presentation, class: className } = Astro.props;
+
+const formatDate = (dateStr: string) =>
+  new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+---
+
+<p class:list={['text-sm text-slate-400', className]}>
+  {presentation.eventLink ? (
+    <a href={presentation.eventLink} target="_blank" rel="noopener noreferrer" class="underline decoration-white/20 underline-offset-2 hover:text-accent hover:decoration-accent transition-colors duration-200">{presentation.event}</a>
+  ) : presentation.event} &middot; {formatDate(presentation.date)}
+</p>

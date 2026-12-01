@@ -12,6 +12,7 @@ import {
   frameRate,
   loops,
   rowFor,
+  cssSprite,
   sourceRect,
 } from '../../src/lib/rps-royale/sprites';
 
@@ -93,5 +94,21 @@ describe('frame selection', () => {
   it('treats a negative elapsed time as the first frame', () => {
     expect(frameIndexAt('transform', -5)).toBe(0);
     expect(frameIndexAt('hop', -5)).toBe(0);
+  });
+});
+
+describe('a frame drawn with CSS', () => {
+  it('scales the whole sheet so one cell fills the requested size', () => {
+    // 768 × 2688 authored pixels at half size.
+    expect(cssSprite(sourceRect('rock', 'idle', 0), 64).backgroundSize).toBe('384px 1344px');
+  });
+
+  it('shifts the sheet so the frame sits at the top left of the box', () => {
+    // Paper hop is row 8 (1024 px down); its third frame is 256 px across. Halved.
+    expect(cssSprite(sourceRect('paper', 'hop', 2), 64).backgroundPosition).toBe('-128px -512px');
+  });
+
+  it('puts the first cell at the origin', () => {
+    expect(cssSprite(sourceRect('rock', 'idle', 0), 48).backgroundPosition).toBe('0px 0px');
   });
 });

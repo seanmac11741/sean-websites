@@ -24,7 +24,28 @@ page and the **Preview**. Previously two rules that disagreed — see
 homepage.
 
 **Preview** — the admin's rendering of an unpublished Post at `/admin/preview`. It must agree with
-the published page, so it takes its Reading Time and date format from the Post module.
+the published page, so it takes its Reading Time and date format from the Post module. Bare
+"Preview" always means this; the live animation on a Tool Card is a **Tool Preview**.
+
+## Showcase
+
+**Showcase** — what the homepage shows: the Presentations and the Tools. Owned by the **Showcase
+module** (`src/lib/showcase/`), the one place that knows it, along with the nav links to the
+homepage's sections.
+
+**Tool** — something Sean built that a visitor can use, with its own page under `/tools/`: Flowstate
+Timer, RPS Royale, Speed Cubing. Listed once in `TOOLS`, which the homepage Tools section and `/tools`
+both render.
+
+**Tool Card** — a Tool shown as one link: its **Tool Preview**, name, one-line description and
+"Open →" (`src/components/ToolCard.astro`). The same card on the homepage and `/tools`.
+
+**Tool Preview** — the small live animation inside a Tool Card, reusing its Tool's real modules: a
+cube doing random turns (`cube`), a tiny RPS Royale match (`royale`), the Flowstate sky with a ring
+timer (`stars`). Decorative. Plays at a rate set by the preview playback rule (`previewPlayback`):
+`still` with reduced motion, `paused` off screen or in a hidden tab, faster when hovered. Until it
+first plays it shows a **still frame** built at build time. _Avoid_ bare "Preview" for it — that is
+the admin's Post Preview.
 
 ## Flowstate Timer
 
@@ -226,7 +247,8 @@ is the same operation — rotate the Stickers in some layers about one axis.
 
 **Scheme** — which Colour starts on which face, as the viewer holds the cube: yellow up (U), white
 down (D), green front (F), orange right (R), red left (L), blue back (B). Colours are names in the
-Cube module; their paint (the hex values) belongs to the renderer.
+Cube module; their paint (the hex values) belongs to the renderers, which share it as `PAINT`
+(`src/lib/speed-cubing/paint.ts`).
 
 **Move** — one token of standard notation, applied with `applyMoves(cube, "R U R' U'")`. A **face
 turn** (`U D L R F B`) turns one outer layer clockwise as seen looking at that face. A prime (`R'`)

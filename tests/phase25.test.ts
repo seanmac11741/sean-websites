@@ -103,18 +103,7 @@ describe('25 — Public Blog Pages', () => {
     });
   });
 
-  describe('Nav blog link', () => {
-    const nav = readFileSync('src/components/Nav.astro', 'utf-8');
-
-    it('has Blog link in desktop nav', () => {
-      expect(nav).toContain('href="/blog"');
-    });
-
-    it('has Blog link in mobile nav', () => {
-      const mobileSection = nav.slice(nav.indexOf('id="mobile-menu"'));
-      expect(mobileSection).toContain('href="/blog"');
-    });
-  });
+  // The nav's Blog link is in the Showcase module's NAV_LINKS — see tests/lib/showcase-nav.test.ts.
 
   // Firebase Hosting rewrites block removed — hosting moved to Vercel (plan.md todo 45).
   // The `/blog/:path` rewrite now lives in `vercel.json` and is asserted in

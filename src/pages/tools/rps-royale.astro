@@ -267,7 +267,6 @@ const fighters = TYPES.map((type) => ({
   import {
     SHOCKWAVE_SECONDS,
     createArena,
-    duelBeat,
     playOut,
     type Arena,
     type ArenaEvent,
@@ -289,15 +288,8 @@ const fighters = TYPES.map((type) => ({
     BASELINE_FRACTION,
     SHEET_PATH,
     TYPES,
-    frameAt,
-    frameCount,
-    sourceRect,
-    stateDuration,
-    type State,
   } from '../../lib/rps-royale/sprites';
-
-  /** How long one clash is on screen — the sheet's own impact animation. */
-  const CLASH_WINDOW = stateDuration('duel-impact');
+  import { fighterFrame } from '../../lib/rps-royale/fighter-frame';
 
   // The Arena owns every decision the game makes. This page owns only what a
   // browser can do: the canvas, the render loop, gsap, the Web Audio bonks,
@@ -613,37 +605,6 @@ const fighters = TYPES.map((type) => ({
     };
   }
 
-  /**
-   * Which sheet state a Fighter's activity puts it in, and how far into it.
-   *
-   * Everything but a duel runs off the Fighter's own animation clock, which
-   * ticks in real seconds whatever the Tempo. A duel runs off the Duel's clock,
-   * which escalates — so the duel art keeps pace with a duel that is getting
-   * shorter, while a victory dance stays a victory dance.
-   */
-  function spriteFor(f: Fighter, duel?: Duel): { state: State; elapsed: number } {
-    switch (f.activity) {
-      case 'celebrating':
-        return { state: 'victory', elapsed: f.stateElapsed };
-      case 'transforming':
-        return { state: 'transform', elapsed: f.stateElapsed };
-      case 'spectating':
-        return { state: 'spectate', elapsed: f.stateElapsed };
-      case 'duelling': {
-        // A duel rears back, clashes, rears back again. The Arena says which
-        // beat is playing; the clash window is however long this sheet's
-        // impact animation happens to run.
-        const beat = duelBeat(duel?.elapsed ?? f.stateElapsed, CLASH_WINDOW);
-        return {
-          state: beat.phase === 'impact' ? 'duel-impact' : 'duel-windup',
-          elapsed: beat.elapsed,
-        };
-      }
-      default:
-        return { state: 'hop', elapsed: 0 };
-    }
-  }
-
   // === Death and rebirth, and the Shockwave ===
   // Page-side garnish: the Arena reports a rebirth and carries its Shockwaves;
   // how they look is decided here.
@@ -792,14 +753,8 @@ const fighters = TYPES.map((type) => ({
       return;
     }
 
-    const { state, elapsed } = spriteFor(f, duel);
     const { sx, sy } = popScale(f.id);
-    // Hopping is a property of travel, so its frame comes off the hop phase the
-    // Arena exposes rather than off a clock of the page's own.
-    const rect =
-      state === 'hop'
-        ? sourceRect(f.type, 'hop', Math.floor(f.hopPhase * frameCount('hop')))
-        : frameAt(f.type, state, elapsed);
+    const rect = fighterFrame(f, duel);
 
     ctx.save();
     ctx.translate(x, y);

@@ -1,0 +1,220 @@
+---
+/**
+ * The shared Tool Card, used by the homepage Tools section and /tools.
+ *
+ * The whole card is the link. Its preview area is decorative (aria-hidden) and
+ * carries `data-tool-preview="<kind>"` (cube | royale | stars). The preview
+ * driver (`previews/driver.ts`, loaded after the page by `previews/load.ts`)
+ * mounts that kind's live preview there and sets `data-live` on the area once
+ * it draws, which hides the still frame (`[data-tool-still]`). The card itself
+ * (`[data-tool-card]`) tilts toward the pointer.
+ *
+ * The still frames are built here at build time from the same modules the live
+ * previews use: the cube is a fixed mix of the Cube module painted with the
+ * Speed Cubing paint, and the RPS Royale fighters are cells of the production
+ * sprite sheet placed with the Sheet module's `cssSprite`.
+ */
+import type { Tool } from '../lib/showcase';
+import { applyMoves, faces, solvedCube } from '../lib/speed-cubing/cube';
+import { PAINT } from '../lib/speed-cubing/paint';
+import { BASELINE_FRACTION, SHEET_PATH, cssSprite, sourceRect, type State, type Type } from '../lib/rps-royale/sprites';
+
+interface Props {
+  tool: Tool;
+}
+
+const { tool } = Astro.props;
+/** The tool's page name, unique per tool: the id its description is known by. */
+const slug = tool.href.slice(tool.href.lastIndexOf('/') + 1);
+const descriptionId = `tool-desc-${slug}`;
+
+type Point = readonly [number, number];
+const at = (o: Point, u: Point, v: Point, a: number, b: number) =>
+  `${o[0] + u[0] * a + v[0] * b},${o[1] + u[1] * a + v[1] * b}`;
+/**
+ * The three faces the standard view shows, as an isometric sketch: each face's
+ * top-left corner (as the Cube module's `faces` reads it) and its one-sticker
+ * steps right and down.
+ */
+const CUBE_SIDES = [
+  { face: 'U', origin: [60, 14], right: [40 / 3, 22 / 3], down: [-40 / 3, 22 / 3] },
+  { face: 'F', origin: [20, 36], right: [40 / 3, 22 / 3], down: [0, 16] },
+  { face: 'R', origin: [60, 58], right: [40 / 3, -22 / 3], down: [0, 16] },
+] as const;
+const mixed = faces(applyMoves(solvedCube(), "R U F' L2 D B' R2 U' F2 L"));
+const cubeStickers = CUBE_SIDES.flatMap(({ face, origin, right, down }) =>
+  mixed[face].map((colour, i) => {
+    const [row, col] = [Math.floor(i / 3), i % 3];
+    const corners = [[col, row], [col + 1, row], [col + 1, row + 1], [col, row + 1]];
+    return { colour: PAINT[colour], points: corners.map(([a, b]) => at(origin, right, down, a, b)).join(' ') };
+  }),
+);
+
+/** A moment of an RPS Royale round: a duel mid-clash, spectators round it, others hopping in. */
+const FIGHTER_SIZE = 44;
+const ROYALE_STILL: { type: Type; state: State; frame: number; x: number; y: number; facing: 1 | -1 }[] = [
+  { type: 'paper', state: 'hop', frame: 1, x: 16, y: 34, facing: 1 },
+  { type: 'scissors', state: 'hop', frame: 3, x: 82, y: 28, facing: -1 },
+  { type: 'rock', state: 'spectate', frame: 0, x: 50, y: 30, facing: 1 },
+  { type: 'paper', state: 'spectate', frame: 2, x: 28, y: 62, facing: 1 },
+  { type: 'rock', state: 'duel-impact', frame: 1, x: 43, y: 60, facing: 1 },
+  { type: 'scissors', state: 'duel-impact', frame: 1, x: 58, y: 60, facing: -1 },
+  { type: 'scissors', state: 'spectate', frame: 1, x: 74, y: 66, facing: -1 },
+  { type: 'rock', state: 'hop', frame: 4, x: 20, y: 90, facing: 1 },
+  { type: 'paper', state: 'hop', frame: 2, x: 84, y: 92, facing: -1 },
+];
+const royaleStill = ROYALE_STILL.map(({ type, state, frame, x, y, facing }) => {
+  const { backgroundSize, backgroundPosition } = cssSprite(sourceRect(type, state, frame), FIGHTER_SIZE);
+  return [
+    `left:${x}%`,
+    `top:${y}%`,
+    `width:${FIGHTER_SIZE}px`,
+    `height:${FIGHTER_SIZE}px`,
+    `background-image:url(${SHEET_PATH})`,
+    `background-size:${backgroundSize}`,
+    `background-position:${backgroundPosition}`,
+    `transform:translate(-50%, -${BASELINE_FRACTION * 100}%) scaleX(${facing})`,
+  ].join(';');
+});
+---
+
+<a href={tool.href} class="tool-card group" data-tool-card aria-label={tool.name} aria-describedby={descriptionId}>
+  <div class="tool-card__preview" data-tool-preview={tool.preview} aria-hidden="true">
+    <div class="tool-card__still" data-tool-still>
+      {tool.preview === 'cube' && (
+        <svg viewBox="0 0 120 120" class="w-44 h-44">
+          <g class="tool-card__cube-still">
+            {cubeStickers.map(({ colour, points }) => <polygon points={points} fill={colour} />)}
+          </g>
+        </svg>
+      )}
+      {tool.preview === 'royale' && (
+        <div class="tool-card__royale">
+          {royaleStill.map((style) => <span style={style}></span>)}
+        </div>
+      )}
+      {tool.preview === 'stars' && (
+        <svg viewBox="0 0 160 120" class="w-full h-full">
+          {[[12, 18], [40, 90], [70, 12], [130, 24], [150, 96], [100, 108], [24, 60], [140, 60], [88, 40], [56, 104]].map(([x, y]) => (
+            <circle cx={x} cy={y} r="1.2" fill="#e2e8f0" opacity="0.7" />
+          ))}
+          <circle cx="80" cy="60" r="30" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3" />
+          <circle cx="80" cy="60" r="30" fill="none" class="tool-card__ring" stroke-width="3" stroke-linecap="round"
+            stroke-dasharray="188.5" stroke-dashoffset="56" transform="rotate(-90 80 60)" />
+        </svg>
+      )}
+    </div>
+  </div>
+  <div class="p-6">
+    <h3 class="text-xl font-semibold text-white mb-2 transition-colors duration-200 group-hover:text-accent">{tool.name}</h3>
+    <p id={descriptionId} class="text-slate-400 text-sm leading-relaxed">{tool.description}</p>
+    <span class="mt-4 inline-block text-sm font-semibold text-accent">Open →</span>
+  </div>
+</a>
+
+<style>
+  .tool-card {
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    display: block;
+    overflow: hidden;
+    border-radius: 1rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background-color: var(--color-surface);
+    transform: perspective(800px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    transition:
+      transform 400ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 400ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+
+  .tool-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent),
+      0 12px 48px -8px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+
+  .tool-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+    box-shadow: 0 12px 48px -8px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+
+  .tool-card__preview {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 70%),
+      var(--color-dark);
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  }
+
+  .tool-card__still {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tool-card__preview[data-live] .tool-card__still {
+    display: none;
+  }
+
+  .tool-card__royale {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .tool-card__royale span {
+    position: absolute;
+    background-repeat: no-repeat;
+  }
+
+  .tool-card__cube-still {
+    stroke: var(--color-dark);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .tool-card__ring {
+    stroke: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tool-card {
+      transform: none;
+      transition:
+        box-shadow 400ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+</style>
+
+<script>
+  import { loadPreviewsAfterContent } from './previews/load';
+
+  loadPreviewsAfterContent();
+
+  const MAX_TILT = 6;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-tool-card]').forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      if (reducedMotion.matches) return;
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      card.style.setProperty('--tilt-x', `${(-y * MAX_TILT * 2).toFixed(2)}deg`);
+      card.style.setProperty('--tilt-y', `${(x * MAX_TILT * 2).toFixed(2)}deg`);
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--tilt-x', '0deg');
+      card.style.setProperty('--tilt-y', '0deg');
+    });
+  });
+</script>
