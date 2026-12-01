@@ -6,22 +6,13 @@
  * holding that layer's Stickers; when it ends the move is applied to the Cube
  * model and the cube redrawn from it, so the drawing never drifts.
  */
-import { applyMoves, parseMove, solvedCube, type Axis, type Colour, type Cube, type Turn, type Vec } from '../../lib/speed-cubing/cube';
+import { applyMoves, parseMove, solvedCube, type Axis, type Cube, type Turn, type Vec } from '../../lib/speed-cubing/cube';
 import { easeTurn } from '../../lib/speed-cubing/ease';
+import { PAINT } from '../../lib/speed-cubing/paint';
 import { scramble } from '../../lib/speed-cubing/scramble';
 import type { MountPreview } from './driver';
+import { DARK as BODY, rafLoop } from './frame';
 
-/** How each Colour is drawn, matching the Speed Cubing page. */
-const PAINT: Record<Colour, string> = {
-  yellow: '#ffd500',
-  white: '#f4f4f4',
-  green: '#009e60',
-  blue: '#0051ba',
-  orange: '#ff5800',
-  red: '#c41e3a',
-};
-
-const BODY = '#0A0A0F';
 /** Milliseconds at normal rate: a pause, then a turn — one turn every couple of seconds. */
 const WAIT = 1500;
 const TURN = 450;
@@ -107,16 +98,12 @@ const mountCube: MountPreview = (area) => {
     return pivot;
   }
 
-  let rate = 1;
-  let frame = 0;
-  let last = 0;
   let elapsed = 0;
   let turning: { move: string; turn: Turn; pivot: HTMLElement } | undefined;
   let drawn = false;
 
-  function tick(now: number) {
-    elapsed += (now - last) * rate;
-    last = now;
+  const loop = rafLoop((ms, rate) => {
+    elapsed += ms * rate;
     if (!turning && elapsed >= WAIT) {
       const move = nextMove();
       const turn = parseMove(move);
@@ -133,28 +120,19 @@ const mountCube: MountPreview = (area) => {
         draw();
       }
     }
-    frame = requestAnimationFrame(tick);
-  }
-
-  const stop = () => {
-    cancelAnimationFrame(frame);
-    frame = 0;
-  };
+  });
 
   return {
-    start(next) {
-      rate = next;
+    start(rate) {
       if (!drawn) {
         draw();
         drawn = true;
       }
-      if (frame) return;
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
+      loop.start(rate);
     },
-    pause: stop,
+    pause: loop.stop,
     still() {
-      stop();
+      loop.stop();
       // A turn under way is dropped: the model hasn't taken it yet.
       turning = undefined;
       elapsed = 0;

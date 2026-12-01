@@ -12,6 +12,7 @@ import { fighterFrame } from '../../lib/rps-royale/fighter-frame';
 import type { Lineup } from '../../lib/rps-royale/lineup';
 import { BASELINE_FRACTION, SHEET_PATH } from '../../lib/rps-royale/sprites';
 import type { MountPreview } from './driver';
+import { ACCENT, fitCanvas, rafLoop } from './frame';
 
 /** The board, in Arena pixels: the card's 4:3, scaled to fit whatever the card's size. */
 const BOARD = { width: 320, height: 240 };
@@ -25,8 +26,6 @@ const CELEBRATION = 2.5;
 const STILL_AT = 6;
 /** The largest step the Arena takes; longer frames are split into steps this size. */
 const STEP = 1 / 30;
-/** The accent, for the ring an Upset sends out. */
-const ACCENT = '129, 140, 248';
 
 const newRound = (): Arena =>
   createArena({ ...BOARD, lineup: LINEUP, maxFighterSize: MAX_FIGHTER_SIZE, random: Math.random });
@@ -43,12 +42,7 @@ const mountRoyale: MountPreview = (area) => {
   let arena = newRound();
   let celebrated = 0;
 
-  function fit() {
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(1, Math.round(area.clientWidth * dpr));
-    canvas.height = Math.max(1, Math.round(area.clientHeight * dpr));
-  }
-  fit();
+  fitCanvas(canvas, area);
 
   /** Plays `seconds` of round time, seeding a new round once a Champion has celebrated. */
   function advance(seconds: number) {
@@ -71,14 +65,17 @@ const mountRoyale: MountPreview = (area) => {
     const oy = (height - arena.height * scale) / 2;
     const size = arena.fighterSize * scale;
 
+    // The ring an Upset sends out, in the accent.
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 2 * scale;
     for (const wave of arena.shockwaves) {
       const t = wave.elapsed / SHOCKWAVE_SECONDS;
-      ctx.strokeStyle = `rgba(${ACCENT}, ${Math.max(0, 0.6 * (1 - t))})`;
-      ctx.lineWidth = 2 * scale;
+      ctx.globalAlpha = Math.max(0, 0.6 * (1 - t));
       ctx.beginPath();
       ctx.arc(ox + wave.x * scale, oy + wave.y * scale, wave.radius * t * scale, 0, Math.PI * 2);
       ctx.stroke();
     }
+    ctx.globalAlpha = 1;
 
     const duelOf = new Map<number, Duel>();
     for (const duel of arena.duels) duelOf.set(duel.winner, duel).set(duel.loser, duel);
@@ -94,44 +91,35 @@ const mountRoyale: MountPreview = (area) => {
     }
   }
 
-  let rate = 1;
-  let frame = 0;
-  let last = 0;
+  /** Whether anything has been asked to draw yet: until then a resize has nothing to redraw. */
+  let drawn = false;
   let still = false;
 
-  function tick(now: number) {
+  const loop = rafLoop((ms, rate) => {
     // A long gap (a dropped frame, a slow device) is capped rather than played in one lurch.
-    advance(Math.min((now - last) / 1000, 0.1) * rate);
-    last = now;
+    advance(Math.min(ms / 1000, 0.1) * rate);
     draw();
-    frame = requestAnimationFrame(tick);
-  }
-
-  function stop() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-  }
+  });
 
   // The sheet may arrive after the first call; a still frame waits for it.
   sheet.addEventListener('load', () => {
     if (still) draw();
   });
   new ResizeObserver(() => {
-    fit();
-    draw();
+    fitCanvas(canvas, area);
+    if (drawn) draw();
   }).observe(area);
 
   return {
-    start(next) {
-      rate = next;
+    start(rate) {
+      drawn = true;
       still = false;
-      if (frame) return;
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
+      loop.start(rate);
     },
-    pause: stop,
+    pause: loop.stop,
     still() {
-      stop();
+      loop.stop();
+      drawn = true;
       still = true;
       arena = newRound();
       celebrated = 0;

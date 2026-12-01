@@ -9,6 +9,7 @@
 import { NIGHT, ROTATION_SPEED, backgroundStars, paintSky } from '../../lib/flowstate/ambiance';
 import { formatTime } from '../../lib/timer/session';
 import type { MountPreview } from './driver';
+import { ACCENT, fitCanvas, rafLoop } from './frame';
 
 /** The sky drifts this many times faster than on the timer page, so a card shows it moving. */
 const DRIFT = 5;
@@ -21,7 +22,6 @@ const SKY_SCALE = 0.9;
 const STILL_ROTATION = 2.4;
 const STILL_PROGRESS = 0.3;
 
-const ACCENT = '#818CF8';
 const TRACK = 'rgba(255, 255, 255, 0.1)';
 
 const mountStars: MountPreview = (area) => {
@@ -34,12 +34,9 @@ const mountStars: MountPreview = (area) => {
   let width = 0;
   let height = 0;
   function resize() {
-    const dpr = window.devicePixelRatio || 1;
-    width = area.clientWidth;
-    height = area.clientHeight;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const fit = fitCanvas(canvas, area);
+    ({ width, height } = fit);
+    ctx.setTransform(fit.dpr, 0, 0, fit.dpr, 0, 0);
   }
   resize();
 
@@ -82,38 +79,24 @@ const mountStars: MountPreview = (area) => {
     if (drawn) draw();
   }).observe(area);
 
-  let rate = 1;
-  let frame = 0;
-  let last = 0;
-
-  function tick(now: number) {
-    const dt = (now - last) * rate;
-    last = now;
+  const loop = rafLoop((ms, rate) => {
+    const dt = ms * rate;
     rotation += ROTATION_SPEED * DRIFT * dt;
     progress = (progress + dt / LOOP_MS) % 1;
     draw();
-    frame = requestAnimationFrame(tick);
-  }
-
-  const stop = () => {
-    cancelAnimationFrame(frame);
-    frame = 0;
-  };
+  });
 
   return {
-    start(next) {
-      rate = next;
+    start(rate) {
       if (!drawn) {
         draw();
         drawn = true;
       }
-      if (frame) return;
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
+      loop.start(rate);
     },
-    pause: stop,
+    pause: loop.stop,
     still() {
-      stop();
+      loop.stop();
       rotation = STILL_ROTATION;
       progress = STILL_PROGRESS;
       draw();

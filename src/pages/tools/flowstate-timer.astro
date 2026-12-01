@@ -638,8 +638,6 @@ const description = 'A focus and break timer to help you lock in. 90 minutes on,
     rotation: rotationAngle,
   });
 
-  const stereoProject = (ra: number, dec: number) => projectStar(ra, dec, skyView());
-
   // Constellation hover labels
   const HOVER_RADIUS = 50;
   let hoveredConstellation: string | null = null;
@@ -660,12 +658,13 @@ const description = 'A focus and break timer to help you lock in. 90 minutes on,
     hoveredConstellation = null;
     const mx = e.clientX;
     const my = e.clientY;
+    const view = skyView();
 
     for (const c of CONSTELLATIONS) {
       // Compute constellation center on screen
       let sumX = 0, sumY = 0, count = 0;
       for (const star of c.stars) {
-        const proj = stereoProject(star.ra, star.dec);
+        const proj = projectStar(star.ra, star.dec, view);
         if (!proj) continue;
         sumX += proj.px;
         sumY += proj.py;
