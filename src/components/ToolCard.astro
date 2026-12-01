@@ -3,10 +3,10 @@
  * The shared Tool Card, used by the homepage Tools section and /tools.
  *
  * The whole card is the link. Its preview area is decorative (aria-hidden) and
- * carries `data-tool-preview="<kind>"` (cube | royale | stars): a live preview
- * script finds its cards with `[data-tool-preview="<kind>"]`, appends its own
- * element there, and sets `data-live` on the preview area once it draws, which
- * hides the still frame (`[data-tool-still]`). The card (`[data-tool-card]`)
+ * carries `data-tool-preview="<kind>"` (cube | royale | stars). The preview
+ * driver (`previews/driver.ts`, loaded after the page by `previews/load.ts`)
+ * mounts that kind's live preview there and sets `data-live` on the area once
+ * it draws, which hides the still frame (`[data-tool-still]`). The card (`[data-tool-card]`)
  * carries `data-hovered` while the pointer is over it.
  */
 import type { Tool } from '../lib/showcase';
@@ -144,6 +144,10 @@ const { tool } = Astro.props;
 </style>
 
 <script>
+  import { loadPreviewsAfterContent } from './previews/load';
+
+  loadPreviewsAfterContent();
+
   const MAX_TILT = 6;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 

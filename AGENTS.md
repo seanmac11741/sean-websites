@@ -37,10 +37,31 @@ point to `#tools`. The whole card is the link (accessible name = tool name, desc
 `--tilt-x`/`--tilt-y`, none with reduced motion) and glows in the accent colour; transitions name
 `transform`, `box-shadow` and `border-color` with an ease-out `cubic-bezier(0.16, 1, 0.3, 1)`. **Preview
 mount contract:** the card's preview area is `[data-tool-preview="<kind>"]` (`aria-hidden`); it holds a
-still frame (`[data-tool-still]`). A live preview script finds its areas by kind, appends its own
-element, and sets `data-live` on the area once it draws, which hides the still frame. The card
+still frame (`[data-tool-still]`), hidden once the area has `data-live`. The card
 (`[data-tool-card]`) carries `data-hovered` while the pointer is over it. Tests:
 `tests/lib/showcase-tools.test.ts`.
+
+**Tool previews:** the pure **preview playback rule** `previewPlayback({ onScreen, tabVisible,
+reducedMotion, hovered })` (`src/lib/showcase/playback.ts`) returns `{ state: 'still' }` with reduced motion
+(always), `{ state: 'paused' }` off screen or in a hidden tab, else `{ state: 'running', rate }` with
+`NORMAL_RATE` (1), or `HOVER_RATE` (3) when hovered. Tests: `tests/lib/showcase-playback.test.ts`. The
+**preview driver** `src/components/previews/driver.ts` does all the wiring: `drivePreviews(kind, mount)`
+calls `mount(area)` once per `[data-tool-preview="<kind>"]` area, which appends its element and returns a
+`Preview` — `start(rate)` (animate at that rate, resuming; called again when the rate changes), `pause()`
+(hold the frame), `still()` (draw one frame, never animate) — then feeds the rule from an
+IntersectionObserver per area, `visibilitychange`, the `prefers-reduced-motion` query and pointer
+enter/leave on the card, calls the Preview only when the state changes, and sets `data-live` on the area
+the first time it is told to run or draw still (an area that starts off screen keeps the placeholder until
+it runs). `src/components/previews/load.ts` maps each kind to a dynamic `import()` of its preview module
+(which default-exports its mount) and loads the kinds on the page after `window` `load`; ToolCard's
+script calls it, so previews run on the homepage and `/tools`. Add a preview by writing its module and one
+line in that map. **Cube preview** (`previews/cube.ts`): CSS 3D, no three.js (three.js is only in the
+Speed Cubing page's chunk). Each of the Cube module's Stickers is a div placed from its position and
+normal (CSS y is down, so model turns about x and z are negated); it starts 20 random turns in, then
+every ~2 s takes the next move from `scramble(Math.random)`, rotates that layer on a pivot (with
+`easeTurn`, dark caps where the layer meets the rest), then applies the move to the Cube model and redraws
+from it, so it never drifts. The frame loop is `requestAnimationFrame` scaled by the rate, so hover speeds
+it up and pausing holds mid-turn.
 
 **RPS Royale artwork:** `public/images/rps-royale/sheet.png` is the production
 128 px-cell atlas. When replacing or validating it, see
