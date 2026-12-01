@@ -49,15 +49,6 @@ describe('31 — Latest Blog Post on Homepage', () => {
       expect(catchBlock).toContain("section.style.display = 'none'");
     });
 
-    it('has GSAP ScrollTrigger animation for heading', () => {
-      expect(src).toContain("gsap.from('#latest-post-heading'");
-      expect(src).toContain('ScrollTrigger');
-    });
-
-    it('has GSAP animation for card after fetch', () => {
-      expect(src).toContain("gsap.from('#latest-post-card'");
-    });
-
     it('uses matching section container pattern', () => {
       expect(src).toContain('py-24 lg:py-32');
       expect(src).toContain('max-w-6xl mx-auto px-6');

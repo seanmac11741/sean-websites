@@ -37,7 +37,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           Research Systems Engineer on UW–Madison’s Research Cyberinfrastructure team, with {years} years of experience building technical solutions for higher education and research.
         </p>
         <div id="about-contact-row" class="mb-6 flex flex-col sm:flex-row gap-3">
-          <button id="uw-email-copy" type="button" class="group inline-flex items-center gap-3 rounded-xl border border-[#C5050C]/60 bg-gradient-to-br from-[#C5050C]/25 via-[#C5050C]/10 to-white/5 px-4 py-3 text-left transition-[translate,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#C5050C] active:translate-y-0">
+          <button id="uw-email-copy" type="button" class="group inline-flex items-center gap-3 rounded-xl border border-[#C5050C]/60 bg-gradient-to-br from-[#C5050C]/25 via-[#C5050C]/10 to-white/5 px-4 py-3 text-left press hover:-translate-y-0.5 hover:border-[#C5050C] active:translate-y-0">
             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 shadow-inner shadow-black/10">
               <img src="/images/uw-motion-w.png" alt="UW-Madison" class="h-full w-full object-contain" loading="lazy" />
             </span>
@@ -46,7 +46,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
               <span class="text-xs font-medium text-ink-soft transition-colors duration-200 group-hover:text-ink">UW-Madison email</span>
             </span>
           </button>
-          <a href="mailto:seanmac11741@gmail.com" class="inline-flex items-center rounded-xl border border-line px-4 py-3 text-sm font-semibold text-ink transition-[translate,border-color] duration-200 hover:-translate-y-0.5 hover:border-ink-soft active:translate-y-0">
+          <a href="mailto:seanmac11741@gmail.com" class="inline-flex items-center rounded-xl border border-line px-4 py-3 text-sm font-semibold text-ink press hover:-translate-y-0.5 hover:border-ink-soft active:translate-y-0">
             Personal projects
           </a>
         </div>
@@ -70,11 +70,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     <div id="about-highlights" class="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-20 pt-10 border-t border-line">
       <div id="experience-timer" class="about-highlight relative cursor-default">
-        <div id="timer-default" class="transition-opacity duration-300">
+        <div id="timer-default" class="transition-opacity">
           <div id="timer-years" class="font-display text-2xl font-bold text-ink mb-1 timer-digit">{years}+</div>
           <div class="text-sm text-muted font-medium">Years of Experience</div>
         </div>
-        <div id="timer-hover" class="absolute inset-0 opacity-0 transition-opacity duration-300 pointer-events-none">
+        <div id="timer-hover" class="absolute inset-0 opacity-0 transition-opacity pointer-events-none">
           <div class="text-sm font-semibold text-ink-soft mb-1.5">Exact years of experience as a software engineer</div>
           <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
             <span><span id="timer-hover-years" class="timer-digit font-bold text-ink">{years}</span> yrs</span>
@@ -92,21 +92,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </div>
       </div>
       <div id="wisconsin-card" class="about-highlight relative cursor-default">
-        <div id="wisconsin-default" class="transition-opacity duration-300">
+        <div id="wisconsin-default" class="transition-opacity">
           <div class="font-display text-2xl font-bold text-ink mb-1">Wisconsin</div>
           <div class="text-sm text-muted font-medium">Based in</div>
         </div>
-        <div id="wisconsin-hover" class="absolute inset-0 opacity-0 transition-opacity duration-300 pointer-events-none">
+        <div id="wisconsin-hover" class="absolute inset-0 opacity-0 transition-opacity pointer-events-none">
           <div id="weather-temp" class="font-display text-xl font-bold text-ink mb-1"></div>
           <div class="text-xs text-muted font-medium">Madison, WI</div>
         </div>
       </div>
       <div id="aicloud-card" class="about-highlight relative cursor-default">
-        <div id="aicloud-default" class="transition-opacity duration-300">
+        <div id="aicloud-default" class="transition-opacity">
           <div class="font-display text-2xl font-bold text-ink mb-1">AI & Cloud</div>
           <div class="text-sm text-muted font-medium">Specialty</div>
         </div>
-        <div id="aicloud-hover" class="absolute inset-0 opacity-0 transition-opacity duration-300 pointer-events-none">
+        <div id="aicloud-hover" class="absolute inset-0 opacity-0 transition-opacity pointer-events-none">
           <div class="flex items-center gap-1.5 mb-1.5">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
               <path d="M9 12l2 2 4-4" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -124,45 +124,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </section>
 
 <script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  gsap.registerPlugin(ScrollTrigger);
+  import { revealHeading, revealOnScroll } from './motion/reveal';
 
-  gsap.from('#about-heading', {
-    scrollTrigger: { trigger: '#about', start: 'top 78%', once: true },
-    immediateRender: false,
-    yPercent: 110,
-    duration: 0.8,
-    ease: 'power3.out',
-  });
-
-  gsap.from('#about-text', {
-    scrollTrigger: { trigger: '#about', start: 'top 70%', once: true },
-    immediateRender: false,
-    opacity: 0,
-    y: 30,
-    duration: 0.8,
-    ease: 'power2.out',
-  });
-
-  gsap.from('#about-photo', {
-    scrollTrigger: { trigger: '#about', start: 'top 70%', once: true },
-    immediateRender: false,
-    opacity: 0,
-    x: 30,
-    duration: 0.8,
-    ease: 'power2.out',
-  });
-
-  gsap.from('.about-highlight', {
-    scrollTrigger: { trigger: '#about-highlights', start: 'top 82%', once: true },
-    immediateRender: false,
-    opacity: 0,
-    y: 20,
-    stagger: 0.15,
-    duration: 0.6,
-    ease: 'power2.out',
-  });
+  revealHeading('#about-heading', '#about');
+  // Text and photo are one beat (same moment, side by side); the facts row is its own wave.
+  revealOnScroll(['#about-text', '#about-photo'], { trigger: '#about', start: 'top 70%' });
+  revealOnScroll('.about-highlight', { trigger: '#about-highlights', start: 'top 82%' });
 
   const START = new Date(2015, 3, 23);
 

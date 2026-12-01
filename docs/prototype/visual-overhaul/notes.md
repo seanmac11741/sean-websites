@@ -1,4 +1,4 @@
-# Visual overhaul: running notes (#62)
+# Visual overhaul: running notes (#62, #63)
 
 Notes for the write-up in #63's PR. Each change: Before / After / Why, with the skill and principle.
 
@@ -86,10 +86,36 @@ Screenshots: before `screenshots/before-*.png`, after `screenshots/after-*.png` 
 | 18 | Browser surfaces | Browser defaults | `::selection` in accent, `:focus-visible` accent ring, `accent-color`, `scrollbar-color`, `color-scheme: dark` | Impeccable craft floor · "Browser surfaces: the parts you did not draw still carry the design". |
 | 19 | Flowstate preview digits | Drawn in Inter | Drawn in Bricolage Grotesque | Follows change 1 so the canvas matches the page. |
 
-Not changed here (left for #63 or out of scope): GSAP reveal timings and easing, press states, the hero
-entrance and the one or two "moments" (Taste rule 5); the tool pages, blog and admin, though the shared
-tokens (accent, ground, fonts) flow through to them. The "Previous presentations" chevron is still a
-Unicode glyph.
+## Motion pass (#63)
+
+Skills read and applied: Emil Kowalski's `emil-design-eng`, `animate`, `choreograph`, `review-animations`
+(`STANDARDS.md`) and `animation-performance`, translated from Motion/React to CSS and GSAP. Impeccable's
+`reference/animate.md` and `polish.md` applied by hand (no launcher).
+
+The numbers live in one pure module, `src/lib/motion/` (tests: `tests/lib/motion.test.ts`):
+`EASE` (curves), `DURATION`, `cubicBezier(curve)` (the CSS curve as an easing function, so GSAP tweens
+run on the same curves as the CSS transitions), `entrance(role, { reducedMotion })` and
+`staggerDelays(count, { reducedMotion })`. `src/components/motion/reveal.ts` is the GSAP wiring every
+section uses.
+
+| # | Change | Before | After | Why (skill · principle) |
+|---|---|---|---|---|
+| 20 | Easing tokens | GSAP `power2.out` / `power3.out` and Tailwind's default curve, one hand-written `cubic-bezier(0.16,1,0.3,1)` | `--ease-out-strong` `cubic-bezier(0.23,1,0.32,1)` and `--ease-in-out-strong` `cubic-bezier(0.77,0,0.175,1)` in `@theme`; the same numbers as `EASE` in `src/lib/motion`, fed to GSAP through `cubicBezier` | Emil `emil-design-eng` · "built-in easings are too weak, use strong custom curves"; `animate` · extend the codebase's tokens, don't fork them. |
+| 21 | Durations | Reveals 0.7–0.9 s, hovers 200–300 ms, Nav 300 ms | Press 160 ms, hover and UI 200 ms (`--duration-press`, `--duration-ui`); entrances 0.5–0.6 s, the hero name 0.8 s; reduced-motion fades 0.2 s | Emil `review-animations` STANDARDS · UI under 300 ms, press 100–160 ms; `choreograph` · a first-visit hero may run 0.5–0.6 s entrances. |
+| 22 | Hover curve | Tailwind default `cubic-bezier(0.4,0,0.2,1)` 150 ms | `--default-transition-timing-function: ease`, 200 ms, so every colour and border hover shares one feel | Emil easing decision tree · hover or colour change → `ease`. |
+| 23 | No `transition: all` | Hamburger lines `transition-all`, blog cards `transition-all`, Nav `transition-colors` fighting GSAP's own background tween | Every homepage transition names its properties; the Nav and hamburger are animated by GSAP alone | Emil · name properties, never `all`; `animation-performance` · one owner per property. (`.transition-all` still exists in the shared CSS for the RPS Royale and Flowstate pages, which are out of scope; nothing on the homepage uses it.) |
+| 24 | Press states | `active:translate-y-0` only (undoes the hover lift) | A `press` utility: `scale: 0.97` on `:active` over 160 ms on the strong ease-out, on the hero, About and Footer buttons, social icons and the latest-post card; Tool Cards scale to 0.98 | Emil `emil-design-eng` · "buttons must feel responsive": 0.95–0.98 on press. Uses the `scale` property so it composes with the hover lift (`translate`) and the card tilt (`transform`). |
+| 25 | Entrances | Fade + 20–30 px slide, or a sideways slide for the About photo | `entrance(role)`: the lead comes from `y 24, scale 0.97`, support from `y 12, scale 0.98`, decoration fades only; never `scale(0)` | Emil · "nothing appears from nothing": start from 0.9+ scale plus opacity; `choreograph` · lead travels furthest, support less, decoration fades. |
+| 26 | Staggers | Uniform `0.1` / `0.15` s | `staggerDelays`: 120 ms, then each gap 0.78× the last, first six items only | `choreograph` · uniform stagger is forbidden; never let item 20 wait 20× the delay. |
+| 27 | One entrance per container | Featured card slid in as a block | The card stays put; its title slide and its text animate | `choreograph` hard rule 1 · never animate a parent's entrance and its children. |
+| 28 | Hero entrance | Name masked rise, then tagline, each button, each icon, photo, as five queued tweens | Name rises out of its mask (lead, 0.8 s) with the photo arriving alongside; tagline, buttons and socials follow as a three-beat wave from 0.35 s | Taste rule 5 (a hero entrance) and `choreograph` · cut moving parts, group by meaning, overlap rather than queue. |
+| 29 | Moment: featured talk | Fade-up | The title slide wipes open left to right like a slide advancing (`clip-path`, 0.9 s strong ease-in-out, a slight 1.04 settle), its text following as a wave | Taste rule 5 (one or two moments); Emil `emil-design-eng` · clip-path image reveals; ease-in-out for on-screen movement. |
+| 30 | Moment: Tool Cards | No entrance | The three cards arrive as one wave from a slight scale; a wrapper moves so the entrance never fights the card's tilt `transform` | Taste rule 5; `choreograph` · overlap, order follows reading order. Found while testing: animating the card itself left it stuck at `scale(0.97)` because its CSS `transform` transition retargeted every GSAP frame. |
+| 31 | Reduced motion | Scroll reveals and the hero ignored it; smooth scroll and the blinking cursor stayed | Every entrance becomes a 0.2 s fade with no delay, the hero collapses to one fade, the Nav snaps, press and hover lift are off, smooth scrolling and the cursor blink stop | Emil · "fewer and gentler, not zero": keep opacity and colour, drop movement; `choreograph` · collapse the choreography, don't just shorten it. |
+
+Screenshots were re-captured after the motion pass (reduced motion on, every reveal walked and settled) and
+replace #62's `after-*.png`. Not changed: the tool pages, blog and admin; the mobile menu still opens
+without animation; the "Previous presentations" chevron is still a Unicode glyph.
 
 ## Skill audit (before merging to the integration branch)
 

@@ -24,6 +24,15 @@
   /* Space: one page gutter (equal left and right edges) and the gap under a section heading. */
   --spacing-gutter: 2.5rem;
   --spacing-heading: 3.5rem;
+
+  /* Motion (Emil Kowalski): named curves, the same numbers as EASE in src/lib/motion/tokens.ts.
+     Strong ease-out for anything entering or answering a press; strong ease-in-out for
+     something on screen moving to a new place. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Plain `transition-*` utilities are colour and border changes on hover: `ease`, 200ms. */
+  --default-transition-timing-function: ease;
+  --default-transition-duration: 200ms;
 }
 
 :root {
@@ -31,6 +40,9 @@
   --bg: var(--color-dark);
   color-scheme: dark;
   accent-color: var(--color-accent);
+  /* Press feedback and other UI transitions stay well under 300ms. */
+  --duration-press: 160ms;
+  --duration-ui: 200ms;
 }
 
 *, *::before, *::after {
@@ -85,4 +97,38 @@ p {
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
+}
+
+/* Press state for anything clickable: a subtle scale on :active (never below 0.95), on the
+   strong ease-out. Pairs with Tailwind's `hover:` lift, which is already gated to devices
+   that can hover. Names its properties, never `all`. */
+@utility press {
+  transition-property: translate, scale, color, background-color, border-color;
+  transition-duration: var(--duration-ui);
+  transition-timing-function: var(--ease-out-strong);
+
+  &:active {
+    scale: 0.97;
+    transition-duration: var(--duration-press);
+  }
+}
+
+/* Reduced motion: no movement, no scale, no smooth scrolling, no blinking. Colour and
+   opacity changes stay, because they carry state. Scroll entrances fade only (see
+   src/lib/motion). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .press,
+  .press:hover,
+  .press:active {
+    translate: none !important;
+    scale: none !important;
+  }
+
+  .typewriter-cursor {
+    animation: none;
+  }
 }

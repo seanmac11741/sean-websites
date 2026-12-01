@@ -106,7 +106,7 @@ const royaleStill = ROYALE_STILL.map(({ type, state, frame, x, y, facing }) => {
     </div>
   </div>
   <div class="p-6">
-    <h3 class="font-display text-2xl font-bold tracking-[-0.02em] text-ink mb-2 transition-colors duration-200 group-hover:text-accent">{tool.name}</h3>
+    <h3 class="font-display text-2xl font-bold tracking-[-0.02em] text-ink mb-2 transition-colors group-hover:text-accent">{tool.name}</h3>
     <p id={descriptionId} class="text-ink-soft text-[0.9375rem] leading-relaxed">{tool.description}</p>
     <span class="mt-4 inline-block text-sm font-semibold text-accent">Open →</span>
   </div>
@@ -122,11 +122,19 @@ const royaleStill = ROYALE_STILL.map(({ type, state, frame, x, y, facing }) => {
     border: 1px solid var(--color-line);
     background-color: var(--color-surface);
     transform: perspective(800px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    /* The tilt trails the cursor a little (decorative smoothing); press and border answer
+       at UI speed. Named properties only, on the strong ease-out token. */
     transition:
-      transform 400ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 400ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform 300ms var(--ease-out-strong),
+      box-shadow 300ms var(--ease-out-strong),
+      scale var(--duration-ui) var(--ease-out-strong),
+      border-color var(--duration-ui) ease;
     will-change: transform;
+  }
+
+  .tool-card:active {
+    scale: 0.98;
+    transition-duration: 300ms, 300ms, var(--duration-press), var(--duration-ui);
   }
 
   .tool-card:hover {
@@ -186,8 +194,12 @@ const royaleStill = ROYALE_STILL.map(({ type, state, frame, x, y, facing }) => {
     .tool-card {
       transform: none;
       transition:
-        box-shadow 400ms cubic-bezier(0.16, 1, 0.3, 1),
-        border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow 300ms var(--ease-out-strong),
+        border-color var(--duration-ui) ease;
+    }
+
+    .tool-card:active {
+      scale: none;
     }
   }
 </style>

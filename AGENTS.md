@@ -28,6 +28,16 @@ only renders what it returns, with each talk's event and date from `src/componen
 (the event name is a link only when `eventLink` is set). Tests:
 `tests/lib/showcase.test.ts`; `tests/presentation-update.test.ts` checks the title-slide JPEGs.
 
+**Motion:** the pure Motion module `src/lib/motion/` holds the numbers every homepage animation uses:
+`EASE` (the same curves as the CSS `--ease-*` tokens; keep them in step), `DURATION` (seconds),
+`cubicBezier(curve)` (a CSS curve as an easing function, which GSAP takes as `ease`), `entrance(role,
+{ reducedMotion })` (where a `lead` / `support` / `decoration` element starts: slight offset and scale plus
+opacity, never scale 0; a quick fade only with reduced motion) and `staggerDelays(count, { reducedMotion })`
+(a shrinking, capped wave; all zero with reduced motion). `src/components/motion/reveal.ts` is the GSAP
+wiring: `revealOnScroll(targets, { trigger, role, start })`, `revealHeading(heading, trigger)` (the masked
+rise of a section h2) and `entranceVars(role, count, offset)` for timelines (the hero). Tests:
+`tests/lib/motion.test.ts`.
+
 **Tools section:** the homepage's Tools section (`src/components/Tools.astro`, anchor `#tools`, between
 Presentations and the Footer, with "See all tools →") and `/tools` (`src/pages/tools/index.astro`) both render one shared Tool Card (`src/components/ToolCard.astro`) per entry of
 `TOOLS` in `src/lib/showcase/tools.ts` (name, `href` under `/tools/`, one-line description, `preview` kind
@@ -38,7 +48,9 @@ tool pages, where a bare `#tools` points nowhere (tests: `tests/lib/showcase-nav
 "View my work ↓" (homepage only) points to `#tools`. The whole card is the link (accessible name = tool name,
 description via `aria-describedby` on `tool-desc-<slug>`, the last segment of `href`), with a `:focus-visible` ring; on hover it tilts toward the cursor (CSS vars
 `--tilt-x`/`--tilt-y`, none with reduced motion) its border takes the accent colour and it lifts on a soft dark shadow; transitions name
-`transform`, `box-shadow` and `border-color` with an ease-out `cubic-bezier(0.16, 1, 0.3, 1)`. **Preview
+`transform`, `box-shadow`, `scale` and `border-color` on the `--ease-out-strong` token, and it scales to 0.98 on
+`:active`. The homepage's cards sit in `.tool-card-slot` wrappers, which the entrance moves so it never fights the
+tilt `transform`. **Preview
 mount contract:** the card's preview area is `[data-tool-preview="<kind>"]` (`aria-hidden`); it holds a
 still frame (`[data-tool-still]`), hidden once the area has `data-live`. The still frames are built at
 build time from the same modules as the live previews: the cube is a fixed mix of the Cube module drawn as
@@ -199,6 +211,7 @@ All defined in `src/styles/global.css` via Tailwind 4 `@theme`:
 - **Type scale:** `text-title` (every homepage section h2, fluid 2.5–4.25rem), `text-lead` (1.25rem, a section's opening paragraph); the hero name stays on Tailwind's `text-5xl`…`xl:text-8xl` (6rem max)
 - **Space:** every homepage section and the Nav use the same container, `max-w-6xl mx-auto px-6 sm:px-gutter` (`--spacing-gutter`, 2.5rem), so left and right edges match; `mb-heading` (`--spacing-heading`, 3.5rem) under each section heading; sections other than Latest Post are at least one screen tall from `md` up (one idea per screen)
 - **Browser surfaces:** `::selection`, `:focus-visible`, `accent-color` and `scrollbar-color` are themed from the tokens in `global.css`
+- **Motion:** `--ease-out-strong` `cubic-bezier(0.23, 1, 0.32, 1)` (entering, exiting, press) and `--ease-in-out-strong` `cubic-bezier(0.77, 0, 0.175, 1)` (on-screen movement) in `@theme`; plain `transition-*` utilities default to `ease` 200ms (hover and colour); `--duration-press` (160ms) and `--duration-ui` (200ms) on `:root`. The `press` utility gives anything clickable `scale: 0.97` on `:active`. Transitions always name their properties, never `all`. Under `prefers-reduced-motion` the press and hover lift, smooth scrolling and the cursor blink are off
 - **Dark theme only** (no light/dark toggle)
 
 ## Agent skills

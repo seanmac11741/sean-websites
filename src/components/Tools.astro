@@ -8,28 +8,25 @@ import { TOOLS } from '../lib/showcase';
     <div class="overflow-hidden mb-4">
       <h2 id="tools-heading" class="font-display text-title font-extrabold text-ink">Tools</h2>
     </div>
-    <p class="text-ink-soft text-lead mb-heading">Things I built that you can try right now.</p>
+    <p id="tools-lead" class="text-ink-soft text-lead mb-heading">Things I built that you can try right now.</p>
 
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {TOOLS.map((tool) => <ToolCard tool={tool} />)}
+    <div id="tools-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Each card sits in a wrapper the entrance moves, so it never fights the card's own tilt transform. */}
+      {TOOLS.map((tool) => <div class="tool-card-slot grid"><ToolCard tool={tool} /></div>)}
     </div>
 
-    <a href="/tools" class="mt-10 inline-block text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent transition-[text-decoration-color] duration-200">
+    <a href="/tools" class="mt-10 inline-block text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent transition-[text-decoration-color]">
       See all tools →
     </a>
   </div>
 </section>
 
 <script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  gsap.registerPlugin(ScrollTrigger);
+  import { revealHeading, revealOnScroll } from './motion/reveal';
 
-  gsap.from('#tools-heading', {
-    scrollTrigger: { trigger: '#tools', start: 'top 78%', once: true },
-    immediateRender: false,
-    yPercent: 110,
-    duration: 0.8,
-    ease: 'power3.out',
-  });
+  revealHeading('#tools-heading', '#tools');
+  revealOnScroll('#tools-lead', { trigger: '#tools' });
+  // Standout moment: the Tool Cards arrive as one wave, lead to last, each from a slight
+  // scale. Only the cards move; their previews start once they are on screen.
+  revealOnScroll('#tools-grid > *', { trigger: '#tools-grid', role: 'lead', start: 'top 85%' });
 </script>

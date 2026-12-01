@@ -14,13 +14,13 @@ const { featured: featuredPresentation, previous: previousPresentations } = show
 
     <div>
       {featuredPresentation && (
-        <article class="presentation-card group grid grid-cols-1 md:grid-cols-12 rounded-2xl border border-line bg-surface overflow-hidden hover:border-accent/60 transition-[border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]">
+        <article class="presentation-card group grid grid-cols-1 md:grid-cols-12 rounded-2xl border border-line bg-surface overflow-hidden hover:border-accent/60 transition-[border-color]">
           <a
             href={featuredPresentation.link}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`View slides for ${featuredPresentation.title}`}
-            class="md:col-span-7 block"
+            class="featured-slide md:col-span-7 block overflow-hidden"
           >
             <img
               src={featuredPresentation.image}
@@ -29,7 +29,7 @@ const { featured: featuredPresentation, previous: previousPresentations } = show
               loading="lazy"
             />
           </a>
-          <div class="md:col-span-5 p-6 lg:p-10 flex flex-col justify-center gap-3">
+          <div class="featured-text md:col-span-5 p-6 lg:p-10 flex flex-col justify-center gap-3">
             <h3 class="font-display text-3xl lg:text-4xl font-bold tracking-[-0.03em] leading-[1.05] text-ink">{featuredPresentation.title}</h3>
             <PresentationEvent presentation={featuredPresentation} />
             <p class="text-ink-soft">{featuredPresentation.description}</p>
@@ -38,7 +38,7 @@ const { featured: featuredPresentation, previous: previousPresentations } = show
                 href={featuredPresentation.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-accent hover:text-ink transition-colors duration-200"
+                class="text-accent hover:text-ink transition-colors"
               >
                 View Slides &rarr;
               </a>
@@ -47,7 +47,7 @@ const { featured: featuredPresentation, previous: previousPresentations } = show
                   href={featuredPresentation.videoLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-accent hover:text-ink transition-colors duration-200"
+                  class="text-accent hover:text-ink transition-colors"
                 >
                   Watch Video &rarr;
                 </a>
@@ -62,7 +62,7 @@ const { featured: featuredPresentation, previous: previousPresentations } = show
       <details class="mt-8 rounded-2xl border border-line p-5">
         <summary aria-label="Toggle previous presentations" class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink">
           <span>Previous presentations</span>
-          <span class="previous-presentations-chevron text-accent transition-transform duration-200" aria-hidden="true">⌄</span>
+          <span class="previous-presentations-chevron text-accent transition-transform ease-out-strong" aria-hidden="true">⌄</span>
         </summary>
         <div class="mt-4 divide-y divide-line">
           {previousPresentations.map((p) => (
@@ -78,7 +78,7 @@ const { featured: featuredPresentation, previous: previousPresentations } = show
                     href={p.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-accent hover:text-ink transition-colors duration-200"
+                    class="text-accent hover:text-ink transition-colors"
                   >
                     View Slides &rarr;
                   </a>
@@ -87,7 +87,7 @@ const { featured: featuredPresentation, previous: previousPresentations } = show
                       href={p.videoLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="text-accent hover:text-ink transition-colors duration-200"
+                      class="text-accent hover:text-ink transition-colors"
                     >
                       Watch Video &rarr;
                     </a>
@@ -110,25 +110,25 @@ const { featured: featuredPresentation, previous: previousPresentations } = show
 </style>
 
 <script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  gsap.registerPlugin(ScrollTrigger);
+  import { gsap, easeInOut, revealHeading, revealOnScroll, reducedMotion } from './motion/reveal';
+  import { DURATION } from '../lib/motion';
 
-  gsap.from('#presentations-heading', {
-    scrollTrigger: { trigger: '#presentations', start: 'top 78%', once: true },
-    immediateRender: false,
-    yPercent: 110,
-    duration: 0.8,
-    ease: 'power3.out',
-  });
+  revealHeading('#presentations-heading', '#presentations');
 
-  gsap.from('.presentation-card', {
-    scrollTrigger: { trigger: '#presentations', start: 'top 78%', once: true },
-    immediateRender: false,
-    opacity: 0,
-    y: 28,
-    stagger: 0.1,
-    duration: 0.5,
-    ease: 'power2.out',
-  });
+  // Standout moment: the featured talk's title slide wipes open left to right, like a slide
+  // advancing (clip-path on the strong ease-in-out, since it moves across the screen), and
+  // its text follows as a short wave. The card itself stays put: one entrance per container.
+  // Reduced motion: the slide fades and the text appears with it.
+  const slide = document.querySelector('.featured-slide img');
+  if (slide) {
+    const reduce = reducedMotion();
+    gsap.from(slide, {
+      ...(reduce
+        ? { opacity: 0, duration: DURATION.fade }
+        : { clipPath: 'inset(0% 100% 0% 0%)', scale: 1.04, duration: 0.9, ease: easeInOut }),
+      clearProps: 'clipPath,scale',
+      scrollTrigger: { trigger: '.presentation-card', start: 'top 80%', once: true },
+    });
+    revealOnScroll('.featured-text > *', { trigger: '.presentation-card', start: 'top 80%' });
+  }
 </script>
