@@ -63,6 +63,15 @@ every ~2 s takes the next move from `scramble(Math.random)`, rotates that layer 
 from it, so it never drifts. The frame loop is `requestAnimationFrame` scaled by the rate, so hover speeds
 it up and pausing holds mid-turn.
 
+**Flowstate preview** (`previews/stars.ts`): a canvas of the Flowstate Timer's night sky with a decorative
+ring timer. The sky is the **Ambiance module**'s (`src/lib/flowstate/ambiance.ts`), which owns both the
+night/dawn moods and the sky itself: `CONSTELLATIONS`, `backgroundStars(random)`, `projectStar(ra, dec,
+view)` (projection centred on Polaris, `view` = canvas size, pixel `scale`, `rotation`), `ROTATION_SPEED`
+and `paintSky(canvas, view, dawnAmount, background)`. The timer page and the preview both paint with
+`paintSky`, so they can't drift apart; the preview only picks a smaller scale and drifts 5× faster. The ring
+(accent arc over a faint track, digits from the Session module's `formatTime`) counts a 25-minute focus
+down in 20 s and loops; it has no timer logic. Still frame: a fixed rotation with the ring 30% done.
+
 **RPS Royale artwork:** `public/images/rps-royale/sheet.png` is the production
 128 px-cell atlas. When replacing or validating it, see
 `docs/art/rps-royale/README.md` for the source art, animation preview, and

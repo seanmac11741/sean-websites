@@ -297,32 +297,8 @@ describe('Phase 32 — Tools Page & Flowstate Timer', () => {
       expect(surrounding).toMatch(/h-full|height.*100|inset-0/);
     });
 
-    it('has constellation data with star positions', () => {
-      expect(page).toMatch(/constellations|CONSTELLATIONS/);
-    });
-
-    it('constellation data includes real northern hemisphere constellations', () => {
-      expect(page).toContain('Ursa Major');
-      expect(page).toContain('Ursa Minor');
-      expect(page).toContain('Orion');
-      expect(page).toContain('Cassiopeia');
-    });
-
-    it('each constellation has stars array with coordinates', () => {
-      expect(page).toMatch(/stars\s*:/);
-    });
-
-    it('each constellation has lines array for connecting stars', () => {
-      expect(page).toMatch(/lines\s*:/);
-    });
-
-    it('has a function to draw stars on the canvas', () => {
-      expect(page).toMatch(/drawStars|drawField|renderStars|renderField/);
-    });
-
-    it('has a function to draw constellation lines', () => {
-      expect(page).toMatch(/drawLines|drawConstellations|renderLines/);
-    });
+    // The constellations and how they are painted live in the Ambiance module —
+    // see tests/lib/flowstate-ambiance.test.ts.
 
     it('canvas is hidden initially (before timer starts)', () => {
       const idx = page.indexOf('id="starfield-canvas"');
@@ -472,93 +448,9 @@ describe('Phase 32 — Tools Page & Flowstate Timer', () => {
     });
   });
 
-  // === Todo 28-29: Stereographic projection + spherical coordinates ===
-  describe('Stereographic projection with spherical coordinates', () => {
-    const page = readFileSync('src/pages/tools/flowstate-timer.astro', 'utf-8');
-
-    it('has a stereographic projection function', () => {
-      expect(page).toMatch(/stereographic|stereoProject/);
-    });
-
-    it('constellation star data uses ra (right ascension) in radians', () => {
-      expect(page).toMatch(/ra\s*:/);
-    });
-
-    it('constellation star data uses dec (declination) in radians', () => {
-      expect(page).toMatch(/dec\s*:/);
-    });
-
-    it('no longer uses flat x/y coordinates for stars', () => {
-      // Old format was { x: number, y: number, mag: number }
-      // The Star interface should now use ra/dec, not x/y
-      const starInterface = page.match(/interface Star\s*\{[^}]+\}/);
-      expect(starInterface).not.toBeNull();
-      expect(starInterface![0]).toContain('ra');
-      expect(starInterface![0]).toContain('dec');
-      expect(starInterface![0]).not.toContain('x:');
-      expect(starInterface![0]).not.toContain('y:');
-    });
-
-    it('Polaris is defined as the projection center', () => {
-      expect(page).toMatch(/[Pp]olaris|POLARIS/);
-    });
-
-    it('projection references Polaris declination (~90°)', () => {
-      // Polaris dec is ~89.26° ≈ 1.558 radians
-      expect(page).toMatch(/1\.55[0-9]|Math\.PI\s*\/\s*2/);
-    });
-  });
-
-  // === Todo 30: Canvas viewport into larger virtual sky ===
-  describe('Canvas as viewport into virtual sky', () => {
-    const page = readFileSync('src/pages/tools/flowstate-timer.astro', 'utf-8');
-
-    it('uses a fixed pixel scale (not dependent on canvas dimensions)', () => {
-      expect(page).toMatch(/SCALE|pixelScale|PIXEL_SCALE/);
-    });
-
-    it('projects stars relative to canvas center (viewport center)', () => {
-      const projFn = page.slice(page.indexOf('stereoProject') > -1 ? page.indexOf('stereoProject') : page.indexOf('stereographic'));
-      expect(projFn).toMatch(/width\s*\/\s*2|w\s*\/\s*2|cx|centerX/);
-    });
-
-    it('resize does not stretch — same scale, just more visible sky', () => {
-      // resizeCanvas should set canvas size but NOT change the SCALE constant
-      const resizeSection = page.slice(page.indexOf('function resizeCanvas'));
-      const nextFn = resizeSection.indexOf('\n  function ', 10);
-      const body = nextFn > 0 ? resizeSection.slice(0, nextFn) : resizeSection.slice(0, 300);
-      expect(body).not.toMatch(/SCALE|pixelScale|PIXEL_SCALE/);
-    });
-  });
-
-  // === Todo 31: Rotation pivots around Polaris ===
-  describe('Rotation around Polaris', () => {
-    const page = readFileSync('src/pages/tools/flowstate-timer.astro', 'utf-8');
-
-    it('rotationAngle is applied as RA offset in the projection', () => {
-      const projFn = page.slice(page.indexOf('stereoProject') > -1 ? page.indexOf('stereoProject') : page.indexOf('stereographic'));
-      const body = projFn.slice(0, 600);
-      expect(body).toContain('rotationAngle');
-    });
-
-    it('background stars also use the stereographic projection', () => {
-      const drawSection = page.slice(page.indexOf('drawStars'));
-      const body = drawSection.slice(0, 800);
-      expect(body).toMatch(/stereoProject|stereographic/);
-    });
-  });
-
-  // === Todo 32: Slower auto-rotation ===
-  describe('Slower auto-rotation speed', () => {
-    const page = readFileSync('src/pages/tools/flowstate-timer.astro', 'utf-8');
-
-    it('rotation speed is slower than 0.00005', () => {
-      const match = page.match(/ROTATION_SPEED\s*=\s*([\d.]+)/);
-      expect(match).not.toBeNull();
-      const speed = parseFloat(match![1]);
-      expect(speed).toBeLessThan(0.00005);
-    });
-  });
+  // Todo 28-32 (stereographic projection around Polaris, the sky as a fixed-scale
+  // viewport, rotation as an RA offset, a slow auto-rotation): the sky lives in
+  // src/lib/flowstate/ambiance.ts and is covered by tests/lib/flowstate-ambiance.test.ts.
 
   // === Todo 33: Constellation names on hover ===
   describe('Constellation name hover labels', () => {
