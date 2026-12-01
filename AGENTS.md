@@ -18,6 +18,15 @@ Personal portfolio site for Sean McConnell. Live at `sean-mcconnell.com`, hosted
 **Completed build plan:** `plan.md`
 **Deferred work (blog, projects, bugs):** `todo.md`
 
+**Showcase:** the pure Showcase module `src/lib/showcase/` is the one place that knows what the
+homepage shows; `index.ts` re-exports each part. `presentations.ts` holds `PRESENTATIONS` (title,
+event, optional `eventLink`, ISO `date`, description, deck `link` in its `?usp=sharing` form, optional
+`videoLink`, title-slide `image` under `public/images/presentations/`) and `showcasePresentations`,
+which returns `{ featured, previous }`: the newest talk by date, then the rest newest first (no
+featured talk for an empty list). Add a talk by adding one entry. `src/components/Presentations.astro`
+only renders what it returns; the event name is a link only when `eventLink` is set. Tests:
+`tests/lib/showcase.test.ts`; `tests/presentation-update.test.ts` checks the title-slide JPEGs.
+
 **RPS Royale artwork:** `public/images/rps-royale/sheet.png` is the production
 128 px-cell atlas. When replacing or validating it, see
 `docs/art/rps-royale/README.md` for the source art, animation preview, and

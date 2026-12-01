@@ -1,39 +1,7 @@
 ---
-type Presentation = {
-  title: string;
-  event: string;
-  date: string;
-  description: string;
-  link: string;
-  videoLink?: string;
-  image: string;
-};
+import { PRESENTATIONS, showcasePresentations } from '../lib/showcase';
 
-const presentations: Presentation[] = [
-  {
-    title: 'Building an AI Tutor With Google Tools',
-    event: '2026 IT Professionals Conference',
-    date: '2026-05-29',
-    description: 'A repeatable, model-agnostic approach to using AI tools effectively.',
-    link: 'https://docs.google.com/presentation/d/1wJ2-CoKFZ-7xTK5UpJ3VC8nd03pE_bhu1Pps9IyScvc/edit?usp=sharing',
-    videoLink: 'https://www.youtube.com/watch?v=Jz_nzVF0PRY',
-    image: '/images/presentations/2026-IT-Professionals-Conference-Title-Slide.jpg',
-  },
-  {
-    title: 'Adding Guardrails to AI with GitHub Copilot',
-    event: 'Alliance 2026',
-    date: '2026-03-09',
-    description: 'Using AI effectively and safely in the Filesystem',
-    link: 'https://docs.google.com/presentation/d/1L3efRCwZOOlnf-U4ySECNgPCVpKw4jQ6TgGtBLooF0g/edit?usp=sharing',
-    image: '/images/presentations/AllianceTitleSlide2026.jpg',
-  },
-];
-
-const sortedPresentations = [...presentations].sort(
-  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-);
-
-const [featuredPresentation, ...previousPresentations] = sortedPresentations;
+const { featured: featuredPresentation, previous: previousPresentations } = showcasePresentations(PRESENTATIONS);
 
 const formatDate = (dateStr: string) =>
   new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', {
@@ -62,13 +30,17 @@ const formatDate = (dateStr: string) =>
             <img
               src={featuredPresentation.image}
               alt={`${featuredPresentation.title} title slide for ${featuredPresentation.event}`}
-              class="w-full aspect-video object-cover"
+              class="w-full aspect-video object-cover object-top"
               loading="lazy"
             />
           </a>
           <div class="p-5 flex flex-col gap-2">
             <h3 class="text-lg font-semibold text-white group-hover:text-accent transition-colors duration-200">{featuredPresentation.title}</h3>
-            <p class="text-sm text-slate-400">{featuredPresentation.event} &middot; {formatDate(featuredPresentation.date)}</p>
+            <p class="text-sm text-slate-400">
+              {featuredPresentation.eventLink ? (
+                <a href={featuredPresentation.eventLink} target="_blank" rel="noopener noreferrer" class="underline decoration-white/20 underline-offset-2 hover:text-accent hover:decoration-accent transition-colors duration-200">{featuredPresentation.event}</a>
+              ) : featuredPresentation.event} &middot; {formatDate(featuredPresentation.date)}
+            </p>
             <p class="text-sm text-slate-500">{featuredPresentation.description}</p>
             <div class="mt-2 flex flex-wrap gap-4 text-sm font-medium">
               <a
@@ -107,7 +79,11 @@ const formatDate = (dateStr: string) =>
               <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div class="min-w-0">
                   <h3 class="text-base font-semibold text-white">{p.title}</h3>
-                  <p class="mt-1 text-sm text-slate-400">{p.event} &middot; {formatDate(p.date)}</p>
+                  <p class="mt-1 text-sm text-slate-400">
+                    {p.eventLink ? (
+                      <a href={p.eventLink} target="_blank" rel="noopener noreferrer" class="underline decoration-white/20 underline-offset-2 hover:text-accent hover:decoration-accent transition-colors duration-200">{p.event}</a>
+                    ) : p.event} &middot; {formatDate(p.date)}
+                  </p>
                   <p class="mt-2 text-sm text-slate-500">{p.description}</p>
                 </div>
                 <div class="flex shrink-0 flex-wrap gap-4 text-sm font-medium sm:justify-end">
