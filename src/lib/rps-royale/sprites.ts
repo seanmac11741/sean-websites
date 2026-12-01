@@ -131,3 +131,23 @@ export function sourceRect(type: Type, state: State, frameIndex: number): Source
 export function frameAt(type: Type, state: State, elapsed: number): SourceRect {
   return sourceRect(type, state, frameIndexAt(state, elapsed));
 }
+
+/** The CSS that shows one sheet rectangle as the background of a `size`-pixel square box. */
+export interface CssSprite {
+  backgroundSize: string;
+  backgroundPosition: string;
+}
+
+/**
+ * How to show a frame without a canvas: the sheet as a box's background image,
+ * scaled so one cell fills the box and shifted so `rect` sits at its top left.
+ * Lets a page render a static frame at build time (`-0` is written as `0`).
+ */
+export function cssSprite(rect: SourceRect, size: number): CssSprite {
+  const scale = size / rect.sw;
+  const px = (n: number) => `${n * scale || 0}px`;
+  return {
+    backgroundSize: `${px(SHEET_WIDTH)} ${px(SHEET_HEIGHT)}`,
+    backgroundPosition: `${px(-rect.sx)} ${px(-rect.sy)}`,
+  };
+}

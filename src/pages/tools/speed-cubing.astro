@@ -612,6 +612,7 @@ const description = 'A Rubik’s cube in your browser. Spin it around, scramble 
     type Entry,
   } from '../../lib/speed-cubing/entry';
   import { easeTurn } from '../../lib/speed-cubing/ease';
+  import { PAINT } from '../../lib/speed-cubing/paint';
   import { scramble } from '../../lib/speed-cubing/scramble';
   import { prepareSolve, solve, type Stage } from '../../lib/speed-cubing/solve';
   import {
@@ -626,15 +627,6 @@ const description = 'A Rubik’s cube in your browser. Spin it around, scramble 
   import { HOLD, lessonSteps, walkthrough, type Lesson } from '../../lib/speed-cubing/walkthrough';
   import { caseStart, GALLERY, NOTATION, type GalleryCase } from '../../lib/speed-cubing/reference';
 
-  /** How each Colour is drawn. The Cube module only says which is where. */
-  const PAINT: Record<Colour, number> = {
-    yellow: 0xffd500,
-    white: 0xf4f4f4,
-    green: 0x009e60,
-    blue: 0x0051ba,
-    orange: 0xff5800,
-    red: 0xc41e3a,
-  };
 
   const CUBIE = 0.97;
   const STICKER = 0.8;
@@ -1206,12 +1198,11 @@ const description = 'A Rubik’s cube in your browser. Spin it around, scramble 
   const enterReset = document.getElementById('enter-reset') as HTMLButtonElement;
   const enterWalkthrough = document.getElementById('enter-walkthrough') as HTMLButtonElement;
 
-  const hex = (colour: Colour) => `#${PAINT[colour].toString(16).padStart(6, '0')}`;
 
   function cell(colour: Colour | null, tag: 'button' | 'span'): HTMLElement {
     const el = document.createElement(tag);
     el.className = `sticker-cell${colour ? ' painted' : ''}`;
-    if (colour) el.style.background = hex(colour);
+    if (colour) el.style.background = PAINT[colour];
     return el;
   }
 
@@ -1315,7 +1306,7 @@ const description = 'A Rubik’s cube in your browser. Spin it around, scramble 
       const swatch = document.createElement('button');
       swatch.type = 'button';
       swatch.className = 'swatch';
-      swatch.style.background = hex(colour);
+      swatch.style.background = PAINT[colour];
       swatch.setAttribute('role', 'radio');
       swatch.setAttribute('aria-label', colour);
       swatch.addEventListener('click', () => {
