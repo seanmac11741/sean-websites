@@ -90,3 +90,7 @@ Not changed here (left for #63 or out of scope): GSAP reveal timings and easing,
 entrance and the one or two "moments" (Taste rule 5); the tool pages, blog and admin, though the shared
 tokens (accent, ground, fonts) flow through to them. The "Previous presentations" chevron is still a
 Unicode glyph.
+
+## Skill audit (before merging to the integration branch)
+
+All 67 copied Markdown files were read in full by three reviewers. None contain prompt injection, secret reads, hooks or settings edits. Emil Kowalski's skills are pure guidance. Impeccable's Markdown is clean as text but drives its own launcher (not copied), which downloads a binary on first run, nudges `npx impeccable login`, and saves critique/audit reports to an Impeccable account (opt-out) and emits a telemetry ping from `concept-seed`. A guard note at the top of `.agents/skills/impeccable/SKILL.md` forbids all of that and says to apply the playbooks by hand. The MIT and Apache 2.0 `LICENSE` files now sit beside the copies.

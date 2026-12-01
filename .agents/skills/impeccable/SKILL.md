@@ -7,6 +7,8 @@ argument-hint: "[shape · audit|critique · animate|bolder|colorize|delight|layo
 license: Apache 2.0
 ---
 
+> **Vendored copy — Markdown only (sean-websites).** This repo carries Impeccable's `SKILL.md` and `reference/` playbooks, not its `scripts/` launcher or binary. Apply the playbooks by hand. Never download, install or run the launcher, `npx impeccable` (including `login`), `impeccable hooks`, live mode, image generation, or any `impeccable <verb>` command; skip every step that needs one (including saving critique/audit reports, which would upload them to an Impeccable account) and say so instead. Don't create `.impeccable/` state. Spec: issue #56.
+
 This skill gives you the tools and permission to make design that earns the name out-of-distribution craft. Work as an award-winning design director would: production-grade code, a clear POV, a deep grasp of what the client and its users need, and exceptional craft.
 
 Core principles:
