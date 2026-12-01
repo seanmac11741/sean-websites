@@ -28,15 +28,22 @@ only renders what it returns, with each talk's event and date from `src/componen
 (the event name is a link only when `eventLink` is set). Tests:
 `tests/lib/showcase.test.ts`; `tests/presentation-update.test.ts` checks the title-slide JPEGs.
 
-**Motion:** the pure Motion module `src/lib/motion/` holds the numbers every homepage animation uses:
-`EASE` (the same curves as the CSS `--ease-*` tokens; keep them in step), `DURATION` (seconds),
-`cubicBezier(curve)` (a CSS curve as an easing function, which GSAP takes as `ease`), `entrance(role,
-{ reducedMotion })` (where a `lead` / `support` / `decoration` element starts: slight offset and scale plus
-opacity, never scale 0; a quick fade only with reduced motion) and `staggerDelays(count, { reducedMotion })`
-(a shrinking, capped wave; all zero with reduced motion). `src/components/motion/reveal.ts` is the GSAP
-wiring: `revealOnScroll(targets, { trigger, role, start })`, `revealHeading(heading, trigger)` (the masked
-rise of a section h2) and `entranceVars(role, count, offset)` for timelines (the hero). Tests:
-`tests/lib/motion.test.ts`.
+**Motion:** the pure Motion module `src/lib/motion/` decides every homepage animation: `EASE` (the same
+curves as the CSS `--ease-*-strong` tokens) and `DURATION` (seconds; `ui` is `--duration-ui` and Tailwind's
+default transition duration), `cubicBezier(curve)` (a CSS curve as an easing function, which GSAP takes as
+`ease`), `entrance(role, { reducedMotion })` (where a `lead` / `support` element starts: slight offset and
+scale plus opacity, never scale 0; a quick fade only with reduced motion), `staggerDelays(count, {
+reducedMotion })` (a shrinking, capped wave; all zero with reduced motion), and the choreography built on
+them: `groupEntrance(role, count, { reducedMotion, offset })` (from, duration, ease and one delay per
+element), `maskEntrance('heading' | 'hero', ...)` (text rising out of an `overflow-hidden` wrapper with
+opacity and a slight scale, or only a fade), `heroEntrance(supporting, ...)` (the hero's beats: name, photo,
+supporting wave) and `wipeEntrance(...)` (the featured slide's clip-path wipe). `src/components/motion/reveal.ts`
+is thin GSAP wiring only: `revealOnScroll(targets, { trigger, role, start })`, `revealHeading(heading,
+trigger)`, `revealHero({ name, photo, support })` and `revealWipe(image, { trigger })`. It builds each
+entrance inside `gsap.matchMedia()`, so switching reduced motion mid-session rebuilds the entrances that
+haven't played yet. Tests: `tests/lib/motion.test.ts`, `tests/lib/motion-choreography.test.ts`, and
+`tests/lib/motion-tokens.test.ts`, which reads `global.css` and fails if the CSS tokens and `EASE` /
+`DURATION` drift apart.
 
 **Tools section:** the homepage's Tools section (`src/components/Tools.astro`, anchor `#tools`, between
 Presentations and the Footer, with "See all tools →") and `/tools` (`src/pages/tools/index.astro`) both render one shared Tool Card (`src/components/ToolCard.astro`) per entry of
@@ -97,7 +104,9 @@ view)` (projection centred on Polaris, `view` = canvas size, pixel `scale`, `rot
 and `paintSky(canvas, view, dawnAmount, background)`. The timer page and the preview both paint with
 `paintSky`, so they can't drift apart; the preview only picks a smaller scale and drifts 5× faster. The ring
 (accent arc over a faint track, digits from the Session module's `formatTime`) counts a 25-minute focus
-down in 20 s and loops; it has no timer logic. Still frame: a fixed rotation with the ring 30% done.
+down in 20 s and loops; it has no timer logic. The digits are in the display face, read from the
+`--font-display` token (`DISPLAY_FONT` in `frame.ts`); nothing is drawn until `displayFontReady` says the face
+has loaded, so a still frame never sticks in the fallback. Still frame: a fixed rotation with the ring 30% done.
 
 **RPS Royale artwork:** `public/images/rps-royale/sheet.png` is the production
 128 px-cell atlas. When replacing or validating it, see
@@ -184,7 +193,7 @@ bun run dev        # dev server at localhost:4321
 bun run build      # builds to dist/
 bun run preview    # preview the dist/ build locally
 bun run test       # run vitest tests (vitest.config.ts skips .claude/** worktrees)
-bun scripts/screenshot-homepage.ts <out-dir> <label> [url]  # Playwright full-page homepage shots at 1440 and 390 wide (needs `bun run preview` running; not in tests or CI)
+bun scripts/screenshot-homepage.ts <out-dir> <label> [url]  # Playwright full-page homepage shots at 1440 and 390 wide, normal motion, after walking the page so every entrance plays (run `bunx playwright install chromium` once first, and have `bun run preview` running; not in tests or CI)
 ```
 
 ## CI/CD
@@ -211,7 +220,7 @@ All defined in `src/styles/global.css` via Tailwind 4 `@theme`:
 - **Type scale:** `text-title` (every homepage section h2, fluid 2.5–4.25rem), `text-lead` (1.25rem, a section's opening paragraph); the hero name stays on Tailwind's `text-5xl`…`xl:text-8xl` (6rem max)
 - **Space:** every homepage section and the Nav use the same container, `max-w-6xl mx-auto px-6 sm:px-gutter` (`--spacing-gutter`, 2.5rem), so left and right edges match; `mb-heading` (`--spacing-heading`, 3.5rem) under each section heading; sections other than Latest Post are at least one screen tall from `md` up (one idea per screen)
 - **Browser surfaces:** `::selection`, `:focus-visible`, `accent-color` and `scrollbar-color` are themed from the tokens in `global.css`
-- **Motion:** `--ease-out-strong` `cubic-bezier(0.23, 1, 0.32, 1)` (entering, exiting, press) and `--ease-in-out-strong` `cubic-bezier(0.77, 0, 0.175, 1)` (on-screen movement) in `@theme`; plain `transition-*` utilities default to `ease` 200ms (hover and colour); `--duration-press` (160ms) and `--duration-ui` (200ms) on `:root`. The `press` utility gives anything clickable `scale: 0.97` on `:active`. Transitions always name their properties, never `all`. Under `prefers-reduced-motion` the press and hover lift, smooth scrolling and the cursor blink are off
+- **Motion:** `--ease-out-strong` `cubic-bezier(0.23, 1, 0.32, 1)` (entering, exiting, press) and `--ease-in-out-strong` `cubic-bezier(0.77, 0, 0.175, 1)` (on-screen movement) in `@theme`; plain `transition-*` utilities default to `ease` 200ms (hover and colour); `--duration-press` (160ms), `--duration-ui` (200ms) and `--duration-follow` (300ms, a transform that follows the pointer, like the Tool Card tilt) on `:root`. The Nav's scrolled background is `--color-dark` at 92% (`color-mix`). The `press` utility gives anything clickable `scale: 0.97` on `:active`. Transitions always name their properties, never `all`. Under `prefers-reduced-motion` the press and hover lift, smooth scrolling, the cursor blink and the Previous presentations chevron's turn are off
 - **Dark theme only** (no light/dark toggle)
 
 ## Agent skills
