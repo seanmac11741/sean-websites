@@ -8,6 +8,7 @@ import { drivePreviews, type MountPreview } from './driver';
 
 const PREVIEWS: Partial<Record<PreviewKind, () => Promise<{ default: MountPreview }>>> = {
   cube: () => import('./cube'),
+  royale: () => import('./royale'),
 };
 
 function loadPreviews() {
