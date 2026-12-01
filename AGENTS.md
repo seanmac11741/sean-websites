@@ -61,7 +61,11 @@ normal (CSS y is down, so model turns about x and z are negated); it starts 20 r
 every ~2 s takes the next move from `scramble(Math.random)`, rotates that layer on a pivot (with
 `easeTurn`, dark caps where the layer meets the rest), then applies the move to the Cube model and redraws
 from it, so it never drifts. The frame loop is `requestAnimationFrame` scaled by the rate, so hover speeds
-it up and pausing holds mid-turn.
+it up and pausing holds mid-turn. **RPS Royale preview** (`previews/royale.ts`): a canvas running the real
+Arena module (`createArena` on a 320 × 240 board, a five-a-side `Lineup`, Fighters capped at 52 px),
+drawn from the production sheet at the rectangle `fighterFrame` picks, with Upset Shockwaves as accent
+rings. Each frame plays `dt × rate` of round time in Arena-sized steps; once a Champion has celebrated
+2.5 s it seeds a new round. `still()` draws a fresh round 6 s in. No game logic lives in the preview.
 
 **Flowstate preview** (`previews/stars.ts`): a canvas of the Flowstate Timer's night sky with a decorative
 ring timer. The sky is the **Ambiance module**'s (`src/lib/flowstate/ambiance.ts`), which owns both the
@@ -79,7 +83,9 @@ down in 20 s and loops; it has no timer logic. Still frame: a fixed rotation wit
 
 **RPS Royale logic:** every rule lives in pure modules under `src/lib/rps-royale/` —
 `arena.ts` (the game: seeding, Fighter size, Duels, Shockwaves, `playOut`), `lineup.ts` (the
-viewer's Lineup, device caps, and what is saved), `sprites.ts` (the sheet's grid). The page
+viewer's Lineup, device caps, and what is saved), `sprites.ts` (the sheet's grid), `fighter-frame.ts`
+(`fighterFrame(fighter, duel?)`: the sheet rectangle a Fighter shows, joining Arena state to the grid;
+shared by the page and the Tools-card preview). The page
 `src/pages/tools/rps-royale.astro` only draws and wires the DOM. Tests: `tests/lib/rps-*.test.ts`.
 
 **Speed Cubing:** `/tools/speed-cubing`. The cube's state and every move in standard notation live
