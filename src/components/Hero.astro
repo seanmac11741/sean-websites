@@ -71,22 +71,12 @@ import profilePhoto from '../assets/images/ProfilePictureSeanWhiteSweater.png';
 </section>
 
 <script>
-  import { gsap, easeOut, entranceVars, reducedMotion } from './motion/reveal';
-  import { DURATION } from '../lib/motion';
+  import { revealHero } from './motion/reveal';
 
-  // Hero entrance (Emil Kowalski `choreograph`): the name is the lead and rises out of its
-  // mask; the photo arrives with it; tagline, buttons and socials follow as a short wave,
-  // each group one entrance. Reduced motion collapses it to one quick fade.
-  const reduce = reducedMotion();
-  const tl = gsap.timeline({ delay: reduce ? 0 : 0.1 });
-
-  tl.from(
-    '#hero-name',
-    reduce ? { opacity: 0, duration: DURATION.fade, ease: easeOut } : { yPercent: 110, duration: DURATION.hero, ease: easeOut },
-    0,
-  )
-    .from('#hero-photo', entranceVars('lead', 1, reduce ? 0 : 0.1), 0)
-    .from(['#hero-tagline', '#hero-btns', '#hero-socials'], entranceVars('support', 3, reduce ? 0 : 0.35), 0);
+  // Hero entrance (Emil Kowalski `choreograph`, timings in src/lib/motion's heroEntrance):
+  // the name is the lead and rises out of its mask; the photo arrives with it; tagline,
+  // buttons and socials follow as one short wave. Reduced motion collapses it to one quick fade.
+  revealHero({ name: '#hero-name', photo: '#hero-photo', support: ['#hero-tagline', '#hero-btns', '#hero-socials'] });
 
   const titles = ['Research Systems Engineer', 'DevOps Engineer', 'Full-Stack Developer', 'Agentic Software Engineer', 'Web Developer', 'AI Engineer', 'Builder of Things', 'Marathon Runner'];
   let currentIndex = 0;

@@ -63,3 +63,17 @@ const token = (name: string) => getComputedStyle(document.documentElement).getPr
 export const ACCENT = token('--color-accent');
 /** The site's background (`--color-dark`), which is also the cube's body. */
 export const DARK = token('--color-dark');
+/** The display font stack (`--font-display`), for text a preview draws on its canvas. */
+export const DISPLAY_FONT = token('--font-display') || 'sans-serif';
+
+/**
+ * Resolves once the display face has loaded at `weight` (or failed to), so canvas text is
+ * never drawn in the fallback face and left there. Never rejects.
+ */
+export function displayFontReady(weight: number): Promise<void> {
+  if (!('fonts' in document)) return Promise.resolve();
+  return document.fonts.load(`${weight} 16px ${DISPLAY_FONT}`).then(
+    () => undefined,
+    () => undefined,
+  );
+}

@@ -125,8 +125,8 @@ const royaleStill = ROYALE_STILL.map(({ type, state, frame, x, y, facing }) => {
     /* The tilt trails the cursor a little (decorative smoothing); press and border answer
        at UI speed. Named properties only, on the strong ease-out token. */
     transition:
-      transform 300ms var(--ease-out-strong),
-      box-shadow 300ms var(--ease-out-strong),
+      transform var(--duration-follow) var(--ease-out-strong),
+      box-shadow var(--duration-follow) var(--ease-out-strong),
       scale var(--duration-ui) var(--ease-out-strong),
       border-color var(--duration-ui) ease;
     will-change: transform;
@@ -134,7 +134,7 @@ const royaleStill = ROYALE_STILL.map(({ type, state, frame, x, y, facing }) => {
 
   .tool-card:active {
     scale: 0.98;
-    transition-duration: 300ms, 300ms, var(--duration-press), var(--duration-ui);
+    transition-duration: var(--duration-follow), var(--duration-follow), var(--duration-press), var(--duration-ui);
   }
 
   .tool-card:hover {
@@ -194,7 +194,7 @@ const royaleStill = ROYALE_STILL.map(({ type, state, frame, x, y, facing }) => {
     .tool-card {
       transform: none;
       transition:
-        box-shadow 300ms var(--ease-out-strong),
+        box-shadow var(--duration-follow) var(--ease-out-strong),
         border-color var(--duration-ui) ease;
     }
 

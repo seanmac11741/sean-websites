@@ -114,7 +114,7 @@ export interface RenderCardOptions {
 }
 
 const CARD_CLASS = {
-  list: 'block bg-surface border border-white/10 rounded-xl p-6 hover:border-accent/50 transition-[border-color] mb-4 group',
+  list: 'block bg-surface border border-white/10 rounded-xl p-6 hover:border-accent/50 transition-all duration-200 mb-4 group',
   latest:
     'block rounded-xl border border-white/10 bg-surface/40 p-6 press hover:border-accent/50 hover:-translate-y-1 hover:bg-surface/80 group',
 } as const;

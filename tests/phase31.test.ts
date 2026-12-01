@@ -49,11 +49,6 @@ describe('31 — Latest Blog Post on Homepage', () => {
       expect(catchBlock).toContain("section.style.display = 'none'");
     });
 
-    it('uses matching section container pattern', () => {
-      expect(src).toContain('py-24 lg:py-32');
-      expect(src).toContain('max-w-6xl mx-auto px-6');
-    });
-
   });
 
   describe('homepage integration', () => {

@@ -110,8 +110,7 @@ const { featured: featuredPresentation, previous: previousPresentations } = show
 </style>
 
 <script>
-  import { gsap, easeInOut, revealHeading, revealOnScroll, reducedMotion } from './motion/reveal';
-  import { DURATION } from '../lib/motion';
+  import { revealHeading, revealOnScroll, revealWipe } from './motion/reveal';
 
   revealHeading('#presentations-heading', '#presentations');
 
@@ -119,16 +118,8 @@ const { featured: featuredPresentation, previous: previousPresentations } = show
   // advancing (clip-path on the strong ease-in-out, since it moves across the screen), and
   // its text follows as a short wave. The card itself stays put: one entrance per container.
   // Reduced motion: the slide fades and the text appears with it.
-  const slide = document.querySelector('.featured-slide img');
-  if (slide) {
-    const reduce = reducedMotion();
-    gsap.from(slide, {
-      ...(reduce
-        ? { opacity: 0, duration: DURATION.fade }
-        : { clipPath: 'inset(0% 100% 0% 0%)', scale: 1.04, duration: 0.9, ease: easeInOut }),
-      clearProps: 'clipPath,scale',
-      scrollTrigger: { trigger: '.presentation-card', start: 'top 80%', once: true },
-    });
+  if (document.querySelector('.featured-slide img')) {
+    revealWipe('.featured-slide img', { trigger: '.presentation-card', start: 'top 80%' });
     revealOnScroll('.featured-text > *', { trigger: '.presentation-card', start: 'top 80%' });
   }
 </script>

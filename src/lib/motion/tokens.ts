@@ -2,7 +2,8 @@ import type { Curve } from './cubic-bezier';
 
 /**
  * Named easing curves. The same numbers are the CSS tokens `--ease-out-strong` and
- * `--ease-in-out-strong` in `src/styles/global.css`; keep the two in step.
+ * `--ease-in-out-strong` in `src/styles/global.css`; `tests/lib/motion-tokens.test.ts`
+ * fails if the two drift apart.
  */
 export const EASE = {
   /** Strong ease-out: anything entering, exiting or answering a press. */
@@ -11,11 +12,12 @@ export const EASE = {
   inOut: [0.77, 0, 0.175, 1],
 } as const satisfies Record<string, Curve>;
 
-/** Durations in seconds (CSS `--duration-*` tokens hold the UI ones in ms). */
+/**
+ * Durations in seconds. `ui` is the CSS `--duration-ui` token (and Tailwind's default
+ * transition duration), checked by `tests/lib/motion-tokens.test.ts`.
+ */
 export const DURATION = {
-  /** `:active` press feedback. */
-  press: 0.16,
-  /** Hover, colour and border changes. */
+  /** Hover, colour, border and other UI state changes. */
   ui: 0.2,
   /** Reduced-motion fade. */
   fade: 0.2,

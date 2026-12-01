@@ -25,7 +25,8 @@
   --spacing-gutter: 2.5rem;
   --spacing-heading: 3.5rem;
 
-  /* Motion (Emil Kowalski): named curves, the same numbers as EASE in src/lib/motion/tokens.ts.
+  /* Motion (Emil Kowalski): named curves, the same numbers as EASE in src/lib/motion/tokens.ts
+     (tests/lib/motion-tokens.test.ts fails if they drift).
      Strong ease-out for anything entering or answering a press; strong ease-in-out for
      something on screen moving to a new place. */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
@@ -40,9 +41,12 @@
   --bg: var(--color-dark);
   color-scheme: dark;
   accent-color: var(--color-accent);
-  /* Press feedback and other UI transitions stay well under 300ms. */
+  /* Press feedback and other UI transitions stay well under 300ms. `--duration-ui` is
+     DURATION.ui in src/lib/motion/tokens.ts (checked by tests/lib/motion-tokens.test.ts). */
   --duration-press: 160ms;
   --duration-ui: 200ms;
+  /* A transform that follows the pointer (the Tool Card tilt) trails it slightly. */
+  --duration-follow: 300ms;
 }
 
 *, *::before, *::after {
@@ -130,5 +134,9 @@ p {
 
   .typewriter-cursor {
     animation: none;
+  }
+
+  .previous-presentations-chevron {
+    transition: none;
   }
 }

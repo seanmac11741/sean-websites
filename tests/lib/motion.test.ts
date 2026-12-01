@@ -26,7 +26,7 @@ describe('cubicBezier', () => {
 });
 
 describe('entrance', () => {
-  const roles = ['lead', 'support', 'decoration'] as const;
+  const roles = ['lead', 'support'] as const;
 
   it('starts every role invisible and never from nothing (scale 0.9 or more)', () => {
     for (const role of roles) {
@@ -37,13 +37,11 @@ describe('entrance', () => {
     }
   });
 
-  it('moves the lead furthest, support less, and only fades decoration', () => {
+  it('moves the lead furthest, support less', () => {
     const lead = entrance('lead', { reducedMotion: false });
     const support = entrance('support', { reducedMotion: false });
-    const decoration = entrance('decoration', { reducedMotion: false });
     expect(lead.from.y).toBeGreaterThan(support.from.y);
     expect(support.from.y).toBeGreaterThan(0);
-    expect(decoration.from).toEqual({ opacity: 0, y: 0, scale: 1 });
   });
 
   it('enters on a strong ease-out: most of the way there in the first quarter', () => {

@@ -85,6 +85,27 @@ import { NAV_LINKS } from '../lib/showcase';
   </div>
 </nav>
 
+<style>
+  /* Once the page scrolls, the Nav sits on the page's own dark ground, slightly see-through
+     and blurred. Colour changes at UI speed on the strong ease-out; instant with reduced motion. */
+  #main-nav {
+    transition-property: background-color, backdrop-filter;
+    transition-duration: var(--duration-ui);
+    transition-timing-function: var(--ease-out-strong);
+  }
+
+  #main-nav.nav-scrolled {
+    background-color: color-mix(in srgb, var(--color-dark) 92%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #main-nav {
+      transition: none;
+    }
+  }
+</style>
+
 <script>
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { gsap, easeOut, reducedMotion } from './motion/reveal';
@@ -101,21 +122,17 @@ import { NAV_LINKS } from '../lib/showcase';
   if (nav) {
     ScrollTrigger.create({
       start: 'top -60',
-      onEnter: () => {
-        gsap.to(nav, {
-          backgroundColor: 'rgba(11, 11, 10, 0.92)',
-          backdropFilter: 'blur(12px)',
-          ...ui(),
-        });
-      },
-      onLeaveBack: () => {
-        gsap.to(nav, {
-          backgroundColor: 'transparent',
-          backdropFilter: 'none',
-          ...ui(),
-        });
-      },
+      onEnter: () => nav.classList.add('nav-scrolled'),
+      onLeaveBack: () => nav.classList.remove('nav-scrolled'),
     });
+  }
+
+  /** The menu icon as a cross (open) or back to three lines (closed). */
+  function showMenuIcon(open: boolean) {
+    gsap.set([lines[0], lines[2]], { transformOrigin: 'center' });
+    gsap.to(lines[0], { rotation: open ? 45 : 0, y: open ? 8 : 0, ...ui() });
+    gsap.to(lines[1], { opacity: open ? 0 : 1, ...ui() });
+    gsap.to(lines[2], { rotation: open ? -45 : 0, y: open ? -8 : 0, ...ui() });
   }
 
   if (menuBtn && mobileMenu) {
@@ -123,27 +140,14 @@ import { NAV_LINKS } from '../lib/showcase';
       const isOpen = !mobileMenu.classList.contains('hidden');
       mobileMenu.classList.toggle('hidden');
       menuBtn.setAttribute('aria-expanded', String(!isOpen));
-
-      if (!isOpen) {
-        gsap.set(lines[0], { transformOrigin: 'center' });
-        gsap.set(lines[2], { transformOrigin: 'center' });
-        gsap.to(lines[0], { rotation: 45, y: 8, ...ui() });
-        gsap.to(lines[1], { opacity: 0, ...ui() });
-        gsap.to(lines[2], { rotation: -45, y: -8, ...ui() });
-      } else {
-        gsap.to(lines[0], { rotation: 0, y: 0, ...ui() });
-        gsap.to(lines[1], { opacity: 1, ...ui() });
-        gsap.to(lines[2], { rotation: 0, y: 0, ...ui() });
-      }
+      showMenuIcon(!isOpen);
     });
 
     document.querySelectorAll('.mobile-nav-link').forEach((link) => {
       link.addEventListener('click', () => {
         mobileMenu.classList.add('hidden');
         menuBtn.setAttribute('aria-expanded', 'false');
-        gsap.to(lines[0], { rotation: 0, y: 0, ...ui() });
-        gsap.to(lines[1], { opacity: 1, ...ui() });
-        gsap.to(lines[2], { rotation: 0, y: 0, ...ui() });
+        showMenuIcon(false);
       });
     });
   }

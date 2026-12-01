@@ -9,7 +9,7 @@
 import { NIGHT, ROTATION_SPEED, backgroundStars, paintSky } from '../../lib/flowstate/ambiance';
 import { formatTime } from '../../lib/timer/session';
 import type { MountPreview } from './driver';
-import { ACCENT, fitCanvas, rafLoop } from './frame';
+import { ACCENT, DISPLAY_FONT, displayFontReady, fitCanvas, rafLoop } from './frame';
 
 /** The sky drifts this many times faster than on the timer page, so a card shows it moving. */
 const DRIFT = 5;
@@ -23,6 +23,8 @@ const STILL_ROTATION = 2.4;
 const STILL_PROGRESS = 0.3;
 
 const TRACK = 'rgba(255, 255, 255, 0.1)';
+/** The weight the digits are drawn in. */
+const DIGIT_WEIGHT = 700;
 
 const mountStars: MountPreview = (area) => {
   const canvas = document.createElement('canvas');
@@ -43,10 +45,18 @@ const mountStars: MountPreview = (area) => {
   let rotation = STILL_ROTATION;
   /** How far through the countdown loop, 0 (full) to 1 (done). */
   let progress = STILL_PROGRESS;
+  /** Whether anything has asked to be shown (running or still). */
   let drawn = false;
+  // Nothing is drawn until the display face is in, so the digits never sit in the fallback
+  // face; if something was asked for meanwhile, it is drawn the moment the face arrives.
+  let fontReady = false;
+  void displayFontReady(DIGIT_WEIGHT).then(() => {
+    fontReady = true;
+    if (drawn) draw();
+  });
 
   function draw() {
-    if (width === 0 || height === 0) return;
+    if (!fontReady || width === 0 || height === 0) return;
     paintSky(ctx, { width, height, scale: height * SKY_SCALE, rotation }, NIGHT, background);
 
     const cx = width / 2;
@@ -68,7 +78,7 @@ const mountStars: MountPreview = (area) => {
     }
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = `700 ${Math.round(radius * 0.4)}px "Bricolage Grotesque", sans-serif`;
+    ctx.font = `${DIGIT_WEIGHT} ${Math.round(radius * 0.4)}px ${DISPLAY_FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(formatTime(Math.ceil(remaining * COUNTDOWN_SECONDS)), cx, cy);
