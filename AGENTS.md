@@ -24,21 +24,27 @@ event, optional `eventLink`, ISO `date`, description, deck `link` in its `?usp=s
 `videoLink`, title-slide `image` under `public/images/presentations/`) and `showcasePresentations`,
 which returns `{ featured, previous }`: the newest talk by date, then the rest newest first (no
 featured talk for an empty list). Add a talk by adding one entry. `src/components/Presentations.astro`
-only renders what it returns; the event name is a link only when `eventLink` is set. Tests:
+only renders what it returns, with each talk's event and date from `src/components/PresentationEvent.astro`
+(the event name is a link only when `eventLink` is set). Tests:
 `tests/lib/showcase.test.ts`; `tests/presentation-update.test.ts` checks the title-slide JPEGs.
 
 **Tools section:** the homepage's Tools section (`src/components/Tools.astro`, anchor `#tools`, between
-Presentations and the Footer, with "See all tools →") and `/tools` (`src/pages/tools/index.astro`, whose
-`<main>` is also `#tools`) both render one shared Tool Card (`src/components/ToolCard.astro`) per entry of
+Presentations and the Footer, with "See all tools →") and `/tools` (`src/pages/tools/index.astro`) both render one shared Tool Card (`src/components/ToolCard.astro`) per entry of
 `TOOLS` in `src/lib/showcase/tools.ts` (name, `href` under `/tools/`, one-line description, `preview` kind
-`cube` | `royale` | `stars`, listed in `PREVIEW_KINDS`). The nav's Tools link and the hero's "View my work ↓"
-point to `#tools`. The whole card is the link (accessible name = tool name, description via
-`aria-describedby`), with a `:focus-visible` ring; on hover it tilts toward the cursor (CSS vars
+`cube` | `royale` | `stars`, listed in `PREVIEW_KINDS`). **Nav links** come from `NAV_LINKS` in
+`src/lib/showcase/nav.ts` (desktop and mobile alike): the homepage sections rooted at `/` (`/#about`,
+`/#presentations`, `/#tools`, `/#contact`) then `/blog`, because the Nav is shared by `/blog`, posts and the
+tool pages, where a bare `#tools` points nowhere (tests: `tests/lib/showcase-nav.test.ts`). The hero's
+"View my work ↓" (homepage only) points to `#tools`. The whole card is the link (accessible name = tool name,
+description via `aria-describedby` on `tool-desc-<slug>`, the last segment of `href`), with a `:focus-visible` ring; on hover it tilts toward the cursor (CSS vars
 `--tilt-x`/`--tilt-y`, none with reduced motion) and glows in the accent colour; transitions name
 `transform`, `box-shadow` and `border-color` with an ease-out `cubic-bezier(0.16, 1, 0.3, 1)`. **Preview
 mount contract:** the card's preview area is `[data-tool-preview="<kind>"]` (`aria-hidden`); it holds a
-still frame (`[data-tool-still]`), hidden once the area has `data-live`. The card
-(`[data-tool-card]`) carries `data-hovered` while the pointer is over it. Tests:
+still frame (`[data-tool-still]`), hidden once the area has `data-live`. The still frames are built at
+build time from the same modules as the live previews: the cube is a fixed mix of the Cube module drawn as
+an isometric SVG of `faces(...)` U, F and R, and the RPS Royale fighters are cells of the production sheet
+placed with the Sheet module's `cssSprite(rect, size)` (background size and position that show one cell in
+a `size`-px box). Colours are the tokens `--color-accent` / `--color-dark`. Tests:
 `tests/lib/showcase-tools.test.ts`.
 
 **Tool previews:** the pure **preview playback rule** `previewPlayback({ onScreen, tabVisible,
@@ -55,17 +61,22 @@ the first time it is told to run or draw still (an area that starts off screen k
 it runs). `src/components/previews/load.ts` maps each kind to a dynamic `import()` of its preview module
 (which default-exports its mount) and loads the kinds on the page after `window` `load`; ToolCard's
 script calls it, so previews run on the homepage and `/tools`. Add a preview by writing its module and one
-line in that map. **Cube preview** (`previews/cube.ts`): CSS 3D, no three.js (three.js is only in the
+line in that map. `src/components/previews/frame.ts` holds what every preview shares: `rafLoop(tick)` (one
+requestAnimationFrame loop, `tick(ms, rate)` each frame; `start(rate)` while running only changes the
+rate), `fitCanvas(canvas, area)` (backing store at `devicePixelRatio`) and `ACCENT` / `DARK`, read from the
+CSS tokens `--color-accent` / `--color-dark`. **Cube preview** (`previews/cube.ts`): CSS 3D, no three.js (three.js is only in the
 Speed Cubing page's chunk). Each of the Cube module's Stickers is a div placed from its position and
 normal (CSS y is down, so model turns about x and z are negated); it starts 20 random turns in, then
-every ~2 s takes the next move from `scramble(Math.random)`, rotates that layer on a pivot (with
+painted with `PAINT` from `src/lib/speed-cubing/paint.ts` (the one place each Colour's hex lives; the
+Speed Cubing page paints from it too), every ~2 s takes the next move from `scramble(Math.random)`, rotates that layer on a pivot (with
 `easeTurn`, dark caps where the layer meets the rest), then applies the move to the Cube model and redraws
 from it, so it never drifts. The frame loop is `requestAnimationFrame` scaled by the rate, so hover speeds
 it up and pausing holds mid-turn. **RPS Royale preview** (`previews/royale.ts`): a canvas running the real
 Arena module (`createArena` on a 320 × 240 board, a five-a-side `Lineup`, Fighters capped at 52 px),
 drawn from the production sheet at the rectangle `fighterFrame` picks, with Upset Shockwaves as accent
 rings. Each frame plays `dt × rate` of round time in Arena-sized steps; once a Champion has celebrated
-2.5 s it seeds a new round. `still()` draws a fresh round 6 s in. No game logic lives in the preview.
+2.5 s it seeds a new round. `still()` draws a fresh round 6 s in; a resize redraws only once something
+has been drawn. No game logic lives in the preview.
 
 **Flowstate preview** (`previews/stars.ts`): a canvas of the Flowstate Timer's night sky with a decorative
 ring timer. The sky is the **Ambiance module**'s (`src/lib/flowstate/ambiance.ts`), which owns both the
@@ -160,7 +171,7 @@ playing itself and step a Playhead through those Steps with `playback.ts`'s `for
 bun run dev        # dev server at localhost:4321
 bun run build      # builds to dist/
 bun run preview    # preview the dist/ build locally
-bun run test       # run vitest tests
+bun run test       # run vitest tests (vitest.config.ts skips .claude/** worktrees)
 ```
 
 ## CI/CD
