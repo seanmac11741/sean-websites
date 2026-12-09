@@ -27,6 +27,15 @@ homepage.
 the published page, so it takes its Reading Time and date format from the Post module. Bare
 "Preview" always means this; the live animation on a Tool Card is a **Tool Preview**.
 
+## Admin
+
+**Admin Gate** — the one module that knows who the admin is: the signed-in user whose email is Sean's
+(`src/lib/admin/`). The Nav asks it, after load and idle, whether to show the Admin link
+(`whenAdmin`); `/admin/editor` and `/admin/preview` ask it to require the admin and send anyone else to
+`/admin` (`requireAdmin`); `/admin` signs in and out through it. It reaches Firebase Auth through an
+**auth adapter** loaded on demand, so public pages load no Firebase. _Avoid_ comparing a user's email
+to the admin email anywhere else.
+
 ## Showcase
 
 **Showcase** — what the homepage shows: the Presentations and the Tools. Owned by the **Showcase

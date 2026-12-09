@@ -149,15 +149,13 @@ import { NAV_LINKS } from '../lib/showcase';
 </script>
 
 <script>
-  import { auth, ADMIN_EMAIL } from '../lib/firebase';
-  import { onAuthStateChanged } from 'firebase/auth';
+  import { whenAdmin } from '../lib/admin';
 
   const adminLink = document.getElementById('admin-nav-link');
   const adminLinkMobile = document.getElementById('admin-nav-link-mobile');
 
-  onAuthStateChanged(auth, (user) => {
-    const show = user?.email === ADMIN_EMAIL;
-    adminLink?.classList.toggle('hidden', !show);
-    adminLinkMobile?.classList.toggle('hidden', !show);
+  whenAdmin((isAdmin) => {
+    adminLink?.classList.toggle('hidden', !isAdmin);
+    adminLinkMobile?.classList.toggle('hidden', !isAdmin);
   });
 </script>

@@ -93,8 +93,8 @@ import Layout from '../../layouts/Layout.astro';
   </div>
 
   <script>
-    import { auth, db, storage, ADMIN_EMAIL } from '../../lib/firebase';
-    import { onAuthStateChanged } from 'firebase/auth';
+    import { requireAdmin } from '../../lib/admin';
+    import { db, storage } from '../../lib/firebase/data';
     import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
     import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
     import { Editor } from '@tiptap/core';
@@ -305,11 +305,7 @@ import Layout from '../../layouts/Layout.astro';
     });
 
     // Auth gate
-    onAuthStateChanged(auth, async (user) => {
-      if (!user || user.email !== ADMIN_EMAIL) {
-        window.location.href = '/admin';
-        return;
-      }
+    requireAdmin().then(async () => {
       editorLoading.classList.add('hidden');
       editorUI.classList.remove('hidden');
       if (editSlug) await loadPost(editSlug);

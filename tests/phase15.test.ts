@@ -40,12 +40,12 @@ describe('15a — GitHub Actions workflow file', () => {
     expect(install).toBeDefined();
   });
 
-  it('runs tests before build in test job', () => {
+  it('builds before running tests in test job (tests read the built site in dist/)', () => {
     const steps = workflow.jobs.test.steps;
     const testIdx = steps.findIndex((s: any) => s.run === 'bun run test');
     const buildIdx = steps.findIndex((s: any) => s.run === 'bun run build');
-    expect(testIdx).toBeGreaterThan(-1);
-    expect(buildIdx).toBeGreaterThan(testIdx);
+    expect(buildIdx).toBeGreaterThan(-1);
+    expect(testIdx).toBeGreaterThan(buildIdx);
   });
 
   it('has no deploy job (migrated to Vercel; deploy.yml is tests-only)', () => {

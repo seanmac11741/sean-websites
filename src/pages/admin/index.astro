@@ -91,8 +91,8 @@ import Layout from '../../layouts/Layout.astro';
   </div>
 
   <script>
-    import { auth, db, googleProvider, ADMIN_EMAIL } from '../../lib/firebase';
-    import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
+    import { watchAdmin, signIn, signOut } from '../../lib/admin';
+    import { db } from '../../lib/firebase/data';
     import { collection, getDocs, deleteDoc, doc, orderBy, query } from 'firebase/firestore';
 
     const loadingScreen = document.getElementById('loading-screen')!;
@@ -156,25 +156,25 @@ import Layout from '../../layouts/Layout.astro';
       });
     }
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
+    watchAdmin(async (status) => {
+      if (status.kind === 'signed-out') {
         showScreen(loginScreen);
         return;
       }
 
-      if (user.email !== ADMIN_EMAIL) {
+      if (status.kind === 'not-admin') {
         showScreen(unauthorizedScreen);
         return;
       }
 
-      userEmail.textContent = user.email;
+      userEmail.textContent = status.user.email;
       showScreen(dashboardScreen);
       await loadPosts();
     });
 
     document.getElementById('google-signin-btn')!.addEventListener('click', async () => {
       try {
-        await signInWithPopup(auth, googleProvider);
+        await signIn();
       } catch (err: any) {
         if (err.code !== 'auth/popup-closed-by-user') {
           console.error('Sign-in error:', err);
@@ -186,7 +186,7 @@ import Layout from '../../layouts/Layout.astro';
       window.location.href = '/admin/editor';
     });
 
-    document.getElementById('signout-btn')!.addEventListener('click', () => signOut(auth));
-    document.getElementById('signout-unauth-btn')!.addEventListener('click', () => signOut(auth));
+    document.getElementById('signout-btn')!.addEventListener('click', () => signOut());
+    document.getElementById('signout-unauth-btn')!.addEventListener('click', () => signOut());
   </script>
 </Layout>
