@@ -89,10 +89,10 @@ import { NAV_LINKS } from '../lib/showcase';
   #main-nav {
     transition-property: background-color, backdrop-filter;
     transition-duration: 300ms;
-    transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+    transition-timing-function: var(--ease-soft);
   }
   #main-nav[data-scrolled] {
-    background-color: rgba(10, 10, 15, 0.92);
+    background-color: color-mix(in srgb, var(--color-dark) 92%, transparent);
     backdrop-filter: blur(12px);
   }
   /* The hamburger becomes a cross while the menu is open. */
