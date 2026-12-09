@@ -47,6 +47,25 @@ placed with the Sheet module's `cssSprite(rect, size)` (background size and posi
 a `size`-px box). Colours are the tokens `--color-accent` / `--color-dark`. Tests:
 `tests/lib/showcase-tools.test.ts`.
 
+**Reveal:** sections mark what reveals in markup and one module decides how and when. Markup
+contract: `data-reveal="heading"` (slides up from `translateY(110%)`; give it an `overflow-hidden`
+parent), `data-reveal="items"` (its children fade and rise in, staggered), `data-reveal="intro"` with
+`data-reveal-step="0…9"` (the page intro; steps play in order). The pure **reveal rule**
+`reveal({ kind, alreadyShown, reducedMotion })` (`src/lib/reveal/rule.ts`) returns `{ action: 'leave' }`
+with reduced motion (always) or when the element is already on screen, else `on-enter` (heading /
+items: a `from` pose held until it enters view) or `intro`; every result's `end` is `VISIBLE`. It owns
+the timing in `REVEAL_TIMING` and `EASE` — retune the site's feel there. The intro is CSS only:
+`introStyles()` (`src/lib/reveal/intro.ts`) builds it from the rule and the Layout inlines it in
+`<head>`, so it runs before first paint and fills `backwards` (afterwards the element is as authored);
+it does not run with reduced motion. The driver `src/components/reveal/driver.ts`, included once from
+`src/layouts/Layout.astro`, handles `heading` / `items`: it asks the rule per element (on screen when it
+starts = already shown), holds `on-enter` targets at `from`, reveals them with CSS transitions when an
+IntersectionObserver sees them pass `REVEAL_TIMING.enterAt`, then removes its inline styles; turning
+reduced motion on shows anything still waiting. Content is visible by default: nothing needs a script
+to appear. A new section gets its reveal from the attributes alone. The Hero uses the intro (name 0,
+tagline and photo 1, buttons 2 and 3, socials 4) and has no animation code; its typewriter starts at
+once and shows a static title under reduced motion. Tests: `tests/lib/reveal.test.ts`.
+
 **Tool previews:** the pure **preview playback rule** `previewPlayback({ onScreen, tabVisible,
 reducedMotion, hovered })` (`src/lib/showcase/playback.ts`) returns `{ state: 'still' }` with reduced motion
 (always), `{ state: 'paused' }` off screen or in a hidden tab, else `{ state: 'running', rate }` with
