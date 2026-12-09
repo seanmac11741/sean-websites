@@ -18,6 +18,24 @@ Personal portfolio site for Sean McConnell. Live at `sean-mcconnell.com`, hosted
 **Completed build plan:** `plan.md`
 **Deferred work (blog, projects, bugs):** `todo.md`
 
+**Admin Gate:** `src/lib/admin/` is the one place that knows the admin rule (the signed-in user's email
+is Sean's; nowhere else compares emails). `gate.ts` is pure: `createAdminGate({ loadAuth, whenIdle,
+navigate })` over an **auth adapter** (`onUser(listener)` → unsubscribe, `signIn()`, `signOut()`), giving
+`whenAdmin(cb)` (Nav: told `true`/`false` once `whenIdle` fires, then on every sign-in change; nothing
+loads before), `requireAdmin()` (`/admin/editor`, `/admin/preview`: resolves with the admin, else
+`navigate('/admin')`), `watchAdmin(cb)` (`/admin`: `signed-out` | `not-admin` | `admin` with the user) and
+`signIn` / `signOut`. `index.ts` wires the production gate: the adapter is `firebase-auth.ts` (Firebase
+Auth + Google popup, default export) loaded by dynamic `import()`, `whenIdle` is `afterLoadThenIdle`
+(window `load`, then `requestIdleCallback`, falling back to a timeout). The Nav's Admin links stay
+`hidden` until `whenAdmin` says true. **Firebase browser module split:** `src/lib/firebase/app.ts` is the
+app alone; `src/lib/firebase/data.ts` adds Firestore (`db`) and Storage (`storage`) and is imported only
+by the admin pages. No Firebase Analytics. Public pages (`/`, `/tools`, Tool pages, `/blog`, the post
+page) load no Firebase or Google tag code at page load: `tests/built-pages.test.ts` reads `dist/` (built
+output, allowed under ADR 0001), follows each public page's scripts through their static imports
+(dynamic imports are ignored, since they load on demand) and fails on `firebase` / `googletagmanager`;
+it fails with "run `bun run build` first" when `dist/` is missing. Gate tests (in-memory adapter,
+manual idle trigger): `tests/lib/admin-gate.test.ts`.
+
 **Showcase:** the pure Showcase module `src/lib/showcase/` is the one place that knows what the
 homepage shows; `index.ts` re-exports each part. `presentations.ts` holds `PRESENTATIONS` (title,
 event, optional `eventLink`, ISO `date`, description, deck `link` in its `?usp=sharing` form, optional
@@ -171,7 +189,7 @@ playing itself and step a Playhead through those Steps with `playback.ts`'s `for
 bun run dev        # dev server at localhost:4321
 bun run build      # builds to dist/
 bun run preview    # preview the dist/ build locally
-bun run test       # run vitest tests (vitest.config.ts skips .claude/** worktrees)
+bun run test       # run vitest tests (vitest.config.ts skips .claude/** worktrees); build first: tests/built-pages.test.ts reads dist/
 ```
 
 ## CI/CD
@@ -184,7 +202,7 @@ One workflow in `.github/workflows/`:
 
 ```
 PR / push to main
-  └─→ GitHub Actions: bun install → bun run test → bun run build
+  └─→ GitHub Actions: bun install → bun run build → bun run test   (build first: tests read dist/)
 ```
 
 ## Design Tokens

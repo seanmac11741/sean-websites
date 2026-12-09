@@ -34,29 +34,8 @@ describe('Phase 33 — Image Optimization, Cache Headers & Analytics', () => {
     });
   });
 
-  // === Todo 7 & 8: Firebase Analytics in firebase.ts with browser guard ===
-  describe('Firebase Analytics initialization', () => {
-    const firebaseTs = readFileSync('src/lib/firebase.ts', 'utf-8');
-
-    it('imports getAnalytics from firebase/analytics', () => {
-      expect(firebaseTs).toContain('getAnalytics');
-      expect(firebaseTs).toContain('firebase/analytics');
-    });
-
-    it('calls getAnalytics', () => {
-      expect(firebaseTs).toMatch(/getAnalytics\s*\(/);
-    });
-
-    it('guards analytics init with typeof window check', () => {
-      expect(firebaseTs).toContain('typeof window');
-    });
-
-    it('getAnalytics call is inside the window guard block', () => {
-      const windowIdx = firebaseTs.indexOf('typeof window');
-      const analyticsCallIdx = firebaseTs.indexOf('getAnalytics(app)');
-      expect(windowIdx).toBeLessThan(analyticsCallIdx);
-    });
-  });
+  // Firebase Analytics was removed (#68); tests/built-pages.test.ts checks no public page
+  // loads Firebase or the Google tag.
 
   // === Todo 9: Build output has optimized images ===
   describe('Build output has optimized images', () => {

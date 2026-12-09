@@ -92,9 +92,7 @@ describe('23 — Tiptap Editor & Post Creation', () => {
       it('shows confirmation before publishing', () => expect(editor).toContain('sean-mcconnell.com/blog/'));
     });
 
-    it('has auth gate redirecting to /admin', () => {
-      expect(editor).toContain("window.location.href = '/admin'");
-    });
+    // The redirect to /admin is the Admin Gate's requireAdmin, tested in tests/lib/admin-gate.test.ts.
   });
 
   describe('admin dashboard posts list', () => {
