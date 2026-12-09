@@ -18,6 +18,24 @@ Personal portfolio site for Sean McConnell. Live at `sean-mcconnell.com`, hosted
 **Completed build plan:** `plan.md`
 **Deferred work (blog, projects, bugs):** `todo.md`
 
+**Admin Gate:** `src/lib/admin/` is the one place that knows the admin rule (the signed-in user's email
+is Sean's; nowhere else compares emails). `gate.ts` is pure: `createAdminGate({ loadAuth, whenIdle,
+navigate })` over an **auth adapter** (`onUser(listener)` → unsubscribe, `signIn()`, `signOut()`), giving
+`whenAdmin(cb)` (Nav: told `true`/`false` once `whenIdle` fires, then on every sign-in change; nothing
+loads before), `requireAdmin()` (`/admin/editor`, `/admin/preview`: resolves with the admin, else
+`navigate('/admin')`), `watchAdmin(cb)` (`/admin`: `signed-out` | `not-admin` | `admin` with the user) and
+`signIn` / `signOut`. `index.ts` wires the production gate: the adapter is `firebase-auth.ts` (Firebase
+Auth + Google popup, default export) loaded by dynamic `import()`, `whenIdle` is `afterLoadThenIdle`
+(window `load`, then `requestIdleCallback`, falling back to a timeout). The Nav's Admin links stay
+`hidden` until `whenAdmin` says true. **Firebase browser module split:** `src/lib/firebase/app.ts` is the
+app alone; `src/lib/firebase/data.ts` adds Firestore (`db`) and Storage (`storage`) and is imported only
+by the admin pages. No Firebase Analytics. Public pages (`/`, `/tools`, Tool pages, `/blog`, the post
+page) load no Firebase or Google tag code at page load: `tests/built-pages.test.ts` reads `dist/` (built
+output, allowed under ADR 0001), follows each public page's scripts through their static imports
+(dynamic imports are ignored, since they load on demand) and fails on `firebase` / `googletagmanager`;
+it fails with "run `bun run build` first" when `dist/` is missing. Gate tests (in-memory adapter,
+manual idle trigger): `tests/lib/admin-gate.test.ts`.
+
 **Showcase:** the pure Showcase module `src/lib/showcase/` is the one place that knows what the
 homepage shows; `index.ts` re-exports each part. `presentations.ts` holds `PRESENTATIONS` (title,
 event, optional `eventLink`, ISO `date`, description, deck `link` in its `?usp=sharing` form, optional
@@ -46,6 +64,40 @@ an isometric SVG of `faces(...)` U, F and R, and the RPS Royale fighters are cel
 placed with the Sheet module's `cssSprite(rect, size)` (background size and position that show one cell in
 a `size`-px box). Colours are the tokens `--color-accent` / `--color-dark`. Tests:
 `tests/lib/showcase-tools.test.ts`.
+
+**Reveal:** sections mark what reveals in markup and one module decides how and when. Markup
+contract: `data-reveal="heading"` (slides up from `translateY(110%)`; give it an `overflow-hidden`
+parent), `data-reveal="items"` (its children fade and rise in, staggered), `data-reveal="intro"` with
+`data-reveal-step="0…4"` (the page intro; steps play in order; `INTRO.delays` in `intro.ts` has one
+delay per step, sized to the Hero's five, and `tests/built-pages.test.ts` fails if a page uses a step
+beyond it). The pure **reveal rule** `reveal({ kind, alreadyShown, reducedMotion })`
+(`src/lib/reveal/rule.ts`) returns `{ action: 'leave' }` with reduced motion (always) or when the element
+is already on screen, else `on-enter` (heading / items: a `from` pose held until it enters view) or
+`intro`; every result's `end` is `VISIBLE`. An `on-enter` result also says, per kind, what to `animate`
+(`self` | `children`), what to `watch` (`self` | `parent`: a heading's clipping parent) and whether to
+`holdArrivals` (children added while it waits) — the rule's switch is the one place a kind is defined.
+`hasEntered({ top, viewportHeight, atPageBottom })` decides when a held element plays: its watched
+element's top has passed `REVEAL_TIMING.enterAt`, or the page is scrolled to the bottom (so nothing near
+the bottom stays hidden). The rule owns the timing in `REVEAL_TIMING` and `EASE` — retune the site's feel
+there. `revealStyles()` (`src/lib/reveal/intro.ts`) is the module's head CSS, inlined by the Layout in
+`<head>`: `EASE` as the custom properties `--ease-heading` / `--ease-soft` (the Nav's backdrop transition
+uses `--ease-soft`), and the intro, built from `INTRO`, so it runs before first paint and fills
+`backwards` (afterwards the element is as authored); it does not run with reduced motion. The driver
+`src/components/reveal/driver.ts`, included once from `src/layouts/Layout.astro`, handles `heading` /
+`items`: it asks the rule per element (on screen when it starts = already shown), holds the `on-enter`
+targets at `from`, checks `hasEntered` on scroll and resize, `play`s each with CSS transitions, then
+removes its inline styles; children added to an `items` group while it waits are held with it (later
+ones are left alone), and turning reduced motion on `showNow`s anything still held. Content is visible by default: nothing needs a script
+to appear. A new section gets its reveal from the attributes alone. The Hero uses the intro (name 0,
+tagline and photo 1, buttons 2 and 3, socials 4) and has no animation code; its typewriter starts at
+once and shows a static title under reduced motion. Every other homepage section is markup only:
+About (heading; text + photo as `items`; the three highlights as `items`), LatestPost (heading;
+`#latest-post-content` as `items`, so the fetched card reveals with it), Presentations (heading; cards),
+Tools (heading; Tool Cards) and the Footer (heading; the rest as `items`). Their scripts keep only what
+isn't a reveal (About's timer, weather and hover cards; LatestPost's fetch). The Nav has no GSAP: it sets
+`data-scrolled` past 60 px (CSS gives the backdrop, `--color-dark` at 92%) and `setMenuOpen(open)` opens and closes the mobile
+menu, the hamburger's cross following `aria-expanded` in CSS. The homepage loads no GSAP or ScrollTrigger
+(`tests/built-pages.test.ts` checks the build). Tests: `tests/lib/reveal.test.ts`.
 
 **Tool previews:** the pure **preview playback rule** `previewPlayback({ onScreen, tabVisible,
 reducedMotion, hovered })` (`src/lib/showcase/playback.ts`) returns `{ state: 'still' }` with reduced motion
@@ -155,7 +207,7 @@ playing itself and step a Playhead through those Steps with `playback.ts`'s `for
 
 - **Framework:** Astro 5 (static output, no SSR)
 - **Styling:** Tailwind CSS 4 (via `@tailwindcss/vite` plugin — no `tailwind.config.ts`, config lives in `src/styles/global.css` using `@theme`)
-- **Animations:** GSAP 3 + ScrollTrigger
+- **Animations:** the Reveal module (CSS transitions, homepage); GSAP 3 only on the Flowstate Timer and RPS Royale pages
 - **3D:** three.js (Speed Cubing)
 - **Runtime / PM:** Bun
 - **Testing:** Vitest
@@ -171,7 +223,7 @@ playing itself and step a Playhead through those Steps with `playback.ts`'s `for
 bun run dev        # dev server at localhost:4321
 bun run build      # builds to dist/
 bun run preview    # preview the dist/ build locally
-bun run test       # run vitest tests (vitest.config.ts skips .claude/** worktrees)
+bun run test       # run vitest tests (vitest.config.ts skips .claude/** worktrees); build first: tests/built-pages.test.ts reads dist/
 ```
 
 ## CI/CD
@@ -184,7 +236,7 @@ One workflow in `.github/workflows/`:
 
 ```
 PR / push to main
-  └─→ GitHub Actions: bun install → bun run test → bun run build
+  └─→ GitHub Actions: bun install → bun run build → bun run test   (build first: tests read dist/)
 ```
 
 ## Design Tokens

@@ -27,6 +27,15 @@ homepage.
 the published page, so it takes its Reading Time and date format from the Post module. Bare
 "Preview" always means this; the live animation on a Tool Card is a **Tool Preview**.
 
+## Admin
+
+**Admin Gate** — the one module that knows who the admin is: the signed-in user whose email is Sean's
+(`src/lib/admin/`). The Nav asks it, after load and idle, whether to show the Admin link
+(`whenAdmin`); `/admin/editor` and `/admin/preview` ask it to require the admin and send anyone else to
+`/admin` (`requireAdmin`); `/admin` signs in and out through it. It reaches Firebase Auth through an
+**auth adapter** loaded on demand, so public pages load no Firebase. _Avoid_ comparing a user's email
+to the admin email anywhere else.
+
 ## Showcase
 
 **Showcase** — what the homepage shows: the Presentations and the Tools. Owned by the **Showcase
@@ -46,6 +55,24 @@ timer (`stars`). Decorative. Plays at a rate set by the preview playback rule (`
 `still` with reduced motion, `paused` off screen or in a hidden tab, faster when hovered. Until it
 first plays it shows a **still frame** built at build time. _Avoid_ bare "Preview" for it — that is
 the admin's Post Preview.
+
+## Page motion
+
+**Reveal** — how a marked part of a page comes into view: a **heading** slides up, a group of
+**items** fades up one after another, or the **intro** plays once on load. Sections only mark what
+reveals (`data-reveal`); the **Reveal module** (`src/lib/reveal/`) decides how and when, with one set
+of timings for the whole site. A Reveal never hides content already on screen, never moves anything
+under reduced motion, and always ends with the element fully visible, as authored. Content is visible
+without it.
+
+For each marked element the reveal rule picks one **action**: **leave** it as authored (reduced motion,
+or it is **already shown** — on screen when the page's reveals start), reveal it **on enter** (held at
+its starting **Pose** until it enters view, then played to the end Pose), or play it as part of the
+**intro**. A **Pose** is how an element looks at one end of a Reveal: its opacity and transform; every
+Reveal ends at the **visible** Pose. An element **enters view** when its top passes the line a fifth of
+the way up the viewport, or when the page is scrolled to the bottom. _Avoid_ "animation" for a Reveal
+(the Tool previews animate) and "hidden" for a held element's start (it may be fully opaque, as a
+heading below its clipping parent is).
 
 ## Flowstate Timer
 

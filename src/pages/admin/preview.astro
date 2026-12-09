@@ -32,8 +32,8 @@ import Layout from '../../layouts/Layout.astro';
   </div>
 
   <script>
-    import { auth, db, ADMIN_EMAIL } from '../../lib/firebase';
-    import { onAuthStateChanged } from 'firebase/auth';
+    import { requireAdmin } from '../../lib/admin';
+    import { db } from '../../lib/firebase/data';
     import { doc, getDoc } from 'firebase/firestore';
     import { generateHTML } from '@tiptap/html';
     import StarterKit from '@tiptap/starter-kit';
@@ -54,11 +54,7 @@ import Layout from '../../layouts/Layout.astro';
     const previewLoading = document.getElementById('preview-loading')!;
     const previewContent = document.getElementById('preview-content')!;
 
-    onAuthStateChanged(auth, async (user) => {
-      if (!user || user.email !== ADMIN_EMAIL) {
-        window.location.href = '/admin';
-        return;
-      }
+    requireAdmin().then(async () => {
 
       const slug = new URLSearchParams(window.location.search).get('slug');
       if (!slug) {

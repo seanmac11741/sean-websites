@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { revealStyles } from '../lib/reveal';
 
 interface Props {
   title?: string;
@@ -45,8 +46,12 @@ const ogImage = new URL('/images/og-profile.jpg', site);
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
+    <style is:inline set:html={revealStyles()}></style>
   </head>
   <body>
     <slot />
+    <script>
+      import '../components/reveal/driver';
+    </script>
   </body>
 </html>

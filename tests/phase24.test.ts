@@ -62,11 +62,6 @@ describe('24 — Preview & Publish Workflow', () => {
       expect(preview).toContain('Preview Mode');
     });
 
-    it('has auth gate', () => {
-      expect(preview).toContain('ADMIN_EMAIL');
-      expect(preview).toContain("window.location.href = '/admin'");
-    });
-
     it('has prose-blog styles', () => {
       expect(preview).toContain('.prose-blog h1');
       expect(preview).toContain('.prose-blog p');
