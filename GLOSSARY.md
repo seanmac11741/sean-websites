@@ -56,6 +56,15 @@ timer (`stars`). Decorative. Plays at a rate set by the preview playback rule (`
 first plays it shows a **still frame** built at build time. _Avoid_ bare "Preview" for it — that is
 the admin's Post Preview.
 
+## Page motion
+
+**Reveal** — how a marked part of a page comes into view: a **heading** slides up, a group of
+**items** fades up one after another, or the **intro** plays once on load. Sections only mark what
+reveals (`data-reveal`); the **Reveal module** (`src/lib/reveal/`) decides how and when, with one set
+of timings for the whole site. A Reveal never hides content already on screen, never moves anything
+under reduced motion, and always ends with the element fully visible, as authored. Content is visible
+without it.
+
 ## Flowstate Timer
 
 **Session** — one run of the timer: its **Mode**, its length, and where it has got to.
