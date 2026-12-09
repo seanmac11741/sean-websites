@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { introStyles, reveal, REVEAL_KINDS, VISIBLE, type RevealConditions } from '../../src/lib/reveal';
+import postcss, { type AtRule, type Rule } from 'postcss';
+import { hasEntered, INTRO, revealStyles, reveal, REVEAL_KINDS, VISIBLE, type RevealConditions } from '../../src/lib/reveal';
 
 const ALL: RevealConditions[] = [];
 for (const kind of REVEAL_KINDS)
@@ -62,19 +63,88 @@ describe('the reveal rule', () => {
   });
 });
 
-describe('the intro styles', () => {
-  it('start each intro step one step after the last', () => {
-    const css = introStyles();
-    expect(css).toContain('[data-reveal-step="0"]{animation-delay:0.1s}');
-    expect(css).toContain('[data-reveal-step="3"]{animation-delay:0.4s}');
+it('a heading slides itself up, watching its clipping parent; an item group moves its children and holds late arrivals', () => {
+  const heading = reveal({ kind: 'heading', alreadyShown: false, reducedMotion: false });
+  const items = reveal({ kind: 'items', alreadyShown: false, reducedMotion: false });
+  if (heading.action !== 'on-enter' || items.action !== 'on-enter') throw new Error('expected on-enter');
+  expect([heading.animate, heading.watch, heading.holdArrivals]).toEqual(['self', 'parent', false]);
+  expect([items.animate, items.watch, items.holdArrivals]).toEqual(['children', 'self', true]);
+});
+
+describe('when a waiting element has entered view', () => {
+  const viewportHeight = 1000; // enterAt 0.2: the line is 800 px down
+
+  it('not while its top is still below the line', () => {
+    expect(hasEntered({ top: 900, viewportHeight, atPageBottom: false })).toBe(false);
   });
 
-  it('hold nothing back under reduced motion', () => {
-    expect(introStyles()).toMatch(/@media \(prefers-reduced-motion: reduce\)\{\[data-reveal="intro"\]\{animation:none\}\}/);
+  it('once its top passes the line', () => {
+    expect(hasEntered({ top: 799, viewportHeight, atPageBottom: false })).toBe(true);
+  });
+
+  it('once the page is scrolled to the bottom, even if its top can never reach the line', () => {
+    expect(hasEntered({ top: 950, viewportHeight, atPageBottom: true })).toBe(true);
+  });
+});
+
+describe('the intro', () => {
+  it('starts each step after the one before', () => {
+    expect(INTRO.delays.length).toBeGreaterThanOrEqual(5); // the Hero uses steps 0–4
+    for (let i = 1; i < INTRO.delays.length; i++) expect(INTRO.delays[i]).toBeGreaterThan(INTRO.delays[i - 1]);
+    expect(INTRO.delays[0]).toBeGreaterThanOrEqual(0);
+  });
+
+  it('starts hidden and ends visible, as authored', () => {
+    expect(INTRO.from.opacity).toBe(0);
+    expect(INTRO.end).toEqual(VISIBLE);
+  });
+});
+
+describe('the reveal styles', () => {
+  const root = postcss.parse(revealStyles());
+  const declsFor = (selector: string, inMedia = false) => {
+    const found: Record<string, string> = {};
+    root.walkRules((rule: Rule) => {
+      const media = (rule.parent as AtRule | undefined)?.type === 'atrule';
+      if (rule.selector === selector && media === inMedia) rule.walkDecls((d) => {
+          found[d.prop] = d.value;
+        });
+    });
+    return found;
+  };
+  const INTRO_SEL = '[data-reveal="intro"]';
+  const stepSel = (n: number) => `${INTRO_SEL}[data-reveal-step="${n}"]`;
+
+  it('delay each intro step by its place in the intro', () => {
+    INTRO.delays.forEach((delay, step) => expect(parseFloat(declsFor(stepSel(step))['animation-delay'])).toBeCloseTo(delay));
   });
 
   it('keep the hidden start only before the animation, so the element ends as authored', () => {
-    expect(introStyles()).toContain(' backwards');
-    expect(introStyles()).not.toMatch(/ (forwards|both)/);
+    const animation = declsFor(INTRO_SEL).animation.split(/\s+/);
+    expect(animation).toContain('backwards');
+    expect(animation).not.toContain('forwards');
+    expect(animation).not.toContain('both');
+    const end: Record<string, string> = {};
+    root.walkAtRules('keyframes', (k) => k.walkRules('to', (r) => r.walkDecls((d) => {
+          end[d.prop] = d.value;
+        })));
+    expect(end).toEqual({ opacity: '1', transform: 'none' });
+  });
+
+  it('hold nothing back under reduced motion', () => {
+    let disabled = false;
+    root.walkAtRules('media', (m) => {
+      if (!/prefers-reduced-motion:\s*reduce/.test(m.params)) return;
+      m.walkRules(INTRO_SEL, (r) => r.walkDecls('animation', (d) => {
+          disabled ||= d.value === 'none';
+        }));
+    });
+    expect(disabled).toBe(true);
+  });
+
+  it('define the site easing curves once, as custom properties', () => {
+    const vars = declsFor(':root');
+    expect(vars['--ease-soft']).toMatch(/^cubic-bezier\(/);
+    expect(vars['--ease-heading']).toMatch(/^cubic-bezier\(/);
   });
 });

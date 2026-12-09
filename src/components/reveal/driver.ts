@@ -4,31 +4,30 @@
  * rule what to do with it, and applies the answer with CSS transitions.
  *
  * - `leave`: nothing is touched.
- * - `on-enter`: the element (or, for `items`, each child) is held at the rule's
- *   `from` pose until an IntersectionObserver sees it (a heading: its clipping parent) enter view, then moves to
- *   `end`; once there its inline styles are removed, so it is as authored.
- *   Items inserted later (LatestPost's card arrives after a fetch) are held too
- *   while their group is still waiting; once it has revealed they are already
- *   shown and left alone.
+ * - `on-enter`: what the rule says to `animate` (the element or its children)
+ *   is held at `from` until what it says to `watch` (the element or its
+ *   clipping parent) has entered view (`hasEntered`, checked on scroll and
+ *   resize), then moves to `end`; once there its inline styles are removed, so
+ *   it is as authored. With `holdArrivals`, children inserted while it waits
+ *   (LatestPost's card arrives after a fetch) are held too; once it has played
+ *   they are already shown and left alone.
  *
  * Turning reduced motion on mid-page shows everything still waiting at once.
- * `data-reveal="intro"` is pure CSS (`introStyles`) and never reaches here.
+ * `data-reveal="intro"` is pure CSS (`revealStyles`) and never reaches here.
  */
-import { reveal, REVEAL_TIMING, type Pose, type RevealKind } from '../../lib/reveal';
+import { hasEntered, reveal, type Pose, type RevealKind } from '../../lib/reveal';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-interface Waiting {
-  reveal: () => void;
-  /** Show everything at once, no movement. */
-  release: () => void;
+interface Held {
+  /** The element whose entering view plays it. */
+  watched: Element;
+  /** Move to the end pose. */
+  play: () => void;
+  /** Show at once, no movement. */
+  showNow: () => void;
 }
-/** What each observed element releases when it enters view. */
-const waiting = new Map<Element, Waiting[]>();
-
-function targetsOf(el: HTMLElement, kind: RevealKind): HTMLElement[] {
-  return kind === 'items' ? [...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement) : [el];
-}
+let held: Held[] = [];
 
 function setPose(el: HTMLElement, { opacity, transform }: Pose) {
   el.style.opacity = String(opacity);
@@ -46,38 +45,29 @@ function isOnScreen(el: Element): boolean {
   return top < window.innerHeight && bottom > 0;
 }
 
-const observer = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      waiting.get(entry.target)?.forEach((w) => w.reveal());
-      waiting.delete(entry.target);
-    }
-  },
-  { rootMargin: `0px 0px -${REVEAL_TIMING.enterAt * 100}% 0px` },
-);
-
 for (const el of document.querySelectorAll<HTMLElement>('[data-reveal="heading"], [data-reveal="items"]')) {
-  const kind = el.dataset.reveal as RevealKind;
-  const result = reveal({ kind, alreadyShown: isOnScreen(el), reducedMotion: reducedMotion.matches });
+  const result = reveal({
+    kind: el.dataset.reveal as RevealKind,
+    alreadyShown: isOnScreen(el),
+    reducedMotion: reducedMotion.matches,
+  });
   if (result.action !== 'on-enter') continue;
 
-  targetsOf(el, kind).forEach((t) => setPose(t, result.from));
-  // A heading held below its clipping parent is never seen to intersect, so watch the parent.
-  const trigger = kind === 'heading' ? (el.parentElement ?? el) : el;
+  const targets = () =>
+    result.animate === 'children' ? [...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement) : [el];
+  targets().forEach((t) => setPose(t, result.from));
 
-  // Items that arrive while the group waits start where their siblings do.
   const arrivals = new MutationObserver((records) => {
     for (const { addedNodes } of records)
       for (const node of addedNodes) if (node instanceof HTMLElement && node.parentElement === el) setPose(node, result.from);
   });
-  if (kind === 'items') arrivals.observe(el, { childList: true });
+  if (result.holdArrivals) arrivals.observe(el, { childList: true });
 
-  const entry: Waiting = {
-    reveal: () => {
+  held.push({
+    watched: result.watch === 'parent' ? (el.parentElement ?? el) : el,
+    play: () => {
       arrivals.disconnect();
-      targetsOf(el, kind).forEach((t, i) => {
+      targets().forEach((t, i) => {
         const delay = i * result.stagger;
         t.style.transition = ['opacity', 'transform']
           .map((p) => `${p} ${result.duration}s ${result.ease} ${delay}s`)
@@ -86,20 +76,50 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-reveal="heading"]
         window.setTimeout(() => clear(t), (result.duration + delay) * 1000 + 50);
       });
     },
-    release: () => {
+    showNow: () => {
       arrivals.disconnect();
-      targetsOf(el, kind).forEach(clear);
+      targets().forEach(clear);
     },
-  };
-  waiting.set(trigger, [...(waiting.get(trigger) ?? []), entry]);
-  observer.observe(trigger);
+  });
+}
+
+/** Plays everything held whose watched element has entered view. */
+function check() {
+  if (held.length === 0) return;
+  const viewportHeight = window.innerHeight;
+  const atPageBottom = window.scrollY + viewportHeight >= document.documentElement.scrollHeight - 1;
+  held = held.filter((h) => {
+    if (!hasEntered({ top: h.watched.getBoundingClientRect().top, viewportHeight, atPageBottom })) return true;
+    h.play();
+    return false;
+  });
+  if (held.length === 0) stop();
+}
+
+let queued = false;
+function onScroll() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    check();
+  });
+}
+
+function stop() {
+  window.removeEventListener('scroll', onScroll);
+  window.removeEventListener('resize', onScroll);
+}
+
+if (held.length > 0) {
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  onScroll();
 }
 
 reducedMotion.addEventListener('change', () => {
   if (!reducedMotion.matches) return;
-  for (const [trigger, entries] of waiting) {
-    observer.unobserve(trigger);
-    entries.forEach((w) => w.release());
-  }
-  waiting.clear();
+  held.forEach((h) => h.showNow());
+  held = [];
+  stop();
 });

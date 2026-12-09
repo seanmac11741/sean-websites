@@ -65,6 +65,15 @@ of timings for the whole site. A Reveal never hides content already on screen, n
 under reduced motion, and always ends with the element fully visible, as authored. Content is visible
 without it.
 
+For each marked element the reveal rule picks one **action**: **leave** it as authored (reduced motion,
+or it is **already shown** — on screen when the page's reveals start), reveal it **on enter** (held at
+its starting **Pose** until it enters view, then played to the end Pose), or play it as part of the
+**intro**. A **Pose** is how an element looks at one end of a Reveal: its opacity and transform; every
+Reveal ends at the **visible** Pose. An element **enters view** when its top passes the line a fifth of
+the way up the viewport, or when the page is scrolled to the bottom. _Avoid_ "animation" for a Reveal
+(the Tool previews animate) and "hidden" for a held element's start (it may be fully opaque, as a
+heading below its clipping parent is).
+
 ## Flowstate Timer
 
 **Session** — one run of the timer: its **Mode**, its length, and where it has got to.

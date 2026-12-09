@@ -68,19 +68,26 @@ a `size`-px box). Colours are the tokens `--color-accent` / `--color-dark`. Test
 **Reveal:** sections mark what reveals in markup and one module decides how and when. Markup
 contract: `data-reveal="heading"` (slides up from `translateY(110%)`; give it an `overflow-hidden`
 parent), `data-reveal="items"` (its children fade and rise in, staggered), `data-reveal="intro"` with
-`data-reveal-step="0…9"` (the page intro; steps play in order). The pure **reveal rule**
-`reveal({ kind, alreadyShown, reducedMotion })` (`src/lib/reveal/rule.ts`) returns `{ action: 'leave' }`
-with reduced motion (always) or when the element is already on screen, else `on-enter` (heading /
-items: a `from` pose held until it enters view) or `intro`; every result's `end` is `VISIBLE`. It owns
-the timing in `REVEAL_TIMING` and `EASE` — retune the site's feel there. The intro is CSS only:
-`introStyles()` (`src/lib/reveal/intro.ts`) builds it from the rule and the Layout inlines it in
-`<head>`, so it runs before first paint and fills `backwards` (afterwards the element is as authored);
-it does not run with reduced motion. The driver `src/components/reveal/driver.ts`, included once from
-`src/layouts/Layout.astro`, handles `heading` / `items`: it asks the rule per element (on screen when it
-starts = already shown), holds `on-enter` targets at `from`, reveals them with CSS transitions when an
-IntersectionObserver sees them (a heading: its clipping parent) pass `REVEAL_TIMING.enterAt`, then
+`data-reveal-step="0…4"` (the page intro; steps play in order; `INTRO.delays` in `intro.ts` has one
+delay per step, sized to the Hero's five, and `tests/built-pages.test.ts` fails if a page uses a step
+beyond it). The pure **reveal rule** `reveal({ kind, alreadyShown, reducedMotion })`
+(`src/lib/reveal/rule.ts`) returns `{ action: 'leave' }` with reduced motion (always) or when the element
+is already on screen, else `on-enter` (heading / items: a `from` pose held until it enters view) or
+`intro`; every result's `end` is `VISIBLE`. An `on-enter` result also says, per kind, what to `animate`
+(`self` | `children`), what to `watch` (`self` | `parent`: a heading's clipping parent) and whether to
+`holdArrivals` (children added while it waits) — the rule's switch is the one place a kind is defined.
+`hasEntered({ top, viewportHeight, atPageBottom })` decides when a held element plays: its watched
+element's top has passed `REVEAL_TIMING.enterAt`, or the page is scrolled to the bottom (so nothing near
+the bottom stays hidden). The rule owns the timing in `REVEAL_TIMING` and `EASE` — retune the site's feel
+there. `revealStyles()` (`src/lib/reveal/intro.ts`) is the module's head CSS, inlined by the Layout in
+`<head>`: `EASE` as the custom properties `--ease-heading` / `--ease-soft` (the Nav's backdrop transition
+uses `--ease-soft`), and the intro, built from `INTRO`, so it runs before first paint and fills
+`backwards` (afterwards the element is as authored); it does not run with reduced motion. The driver
+`src/components/reveal/driver.ts`, included once from `src/layouts/Layout.astro`, handles `heading` /
+`items`: it asks the rule per element (on screen when it starts = already shown), holds the `on-enter`
+targets at `from`, checks `hasEntered` on scroll and resize, `play`s each with CSS transitions, then
 removes its inline styles; children added to an `items` group while it waits are held with it (later
-ones are left alone), and turning reduced motion on shows anything still waiting. Content is visible by default: nothing needs a script
+ones are left alone), and turning reduced motion on `showNow`s anything still held. Content is visible by default: nothing needs a script
 to appear. A new section gets its reveal from the attributes alone. The Hero uses the intro (name 0,
 tagline and photo 1, buttons 2 and 3, socials 4) and has no animation code; its typewriter starts at
 once and shows a static title under reduced motion. Every other homepage section is markup only:
@@ -88,7 +95,7 @@ About (heading; text + photo as `items`; the three highlights as `items`), Lates
 `#latest-post-content` as `items`, so the fetched card reveals with it), Presentations (heading; cards),
 Tools (heading; Tool Cards) and the Footer (heading; the rest as `items`). Their scripts keep only what
 isn't a reveal (About's timer, weather and hover cards; LatestPost's fetch). The Nav has no GSAP: it sets
-`data-scrolled` past 60 px (CSS gives the backdrop) and `setMenuOpen(open)` opens and closes the mobile
+`data-scrolled` past 60 px (CSS gives the backdrop, `--color-dark` at 92%) and `setMenuOpen(open)` opens and closes the mobile
 menu, the hamburger's cross following `aria-expanded` in CSS. The homepage loads no GSAP or ScrollTrigger
 (`tests/built-pages.test.ts` checks the build). Tests: `tests/lib/reveal.test.ts`.
 

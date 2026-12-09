@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { dirname, join, posix } from 'path';
+import { INTRO } from '../src/lib/reveal';
 
 const DIST = 'dist';
 const FORBIDDEN = /firebase|googletagmanager/i;
@@ -111,6 +112,13 @@ describe('built pages', () => {
       expect(offenders).toEqual([]);
     },
   );
+
+  it('every intro step a page uses has its own place in the intro', () => {
+    for (const { file } of publicPages) {
+      const html = readFileSync(file, 'utf-8');
+      for (const [, step] of html.matchAll(/data-reveal-step="(\d+)"/g)) expect(Number(step)).toBeLessThan(INTRO.delays.length);
+    }
+  });
 
   // Every homepage section reveals through the Reveal driver, so the homepage needs no GSAP
   // (and no ScrollTrigger) at all. GSAP's core names ScrollTrigger, so matching `gsap` covers both.
