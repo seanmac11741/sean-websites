@@ -5,8 +5,11 @@
  *
  * - `leave`: nothing is touched.
  * - `on-enter`: the element (or, for `items`, each child) is held at the rule's
- *   `from` pose until an IntersectionObserver sees it enter view, then moves to
+ *   `from` pose until an IntersectionObserver sees it (a heading: its clipping parent) enter view, then moves to
  *   `end`; once there its inline styles are removed, so it is as authored.
+ *   Items inserted later (LatestPost's card arrives after a fetch) are held too
+ *   while their group is still waiting; once it has revealed they are already
+ *   shown and left alone.
  *
  * Turning reduced motion on mid-page shows everything still waiting at once.
  * `data-reveal="intro"` is pure CSS (`introStyles`) and never reaches here.
@@ -14,7 +17,14 @@
 import { reveal, REVEAL_TIMING, type Pose, type RevealKind } from '../../lib/reveal';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const waiting = new Map<Element, () => void>();
+
+interface Waiting {
+  reveal: () => void;
+  /** Show everything at once, no movement. */
+  release: () => void;
+}
+/** What each observed element releases when it enters view. */
+const waiting = new Map<Element, Waiting[]>();
 
 function targetsOf(el: HTMLElement, kind: RevealKind): HTMLElement[] {
   return kind === 'items' ? [...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement) : [el];
@@ -41,7 +51,7 @@ const observer = new IntersectionObserver(
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       observer.unobserve(entry.target);
-      waiting.get(entry.target)?.();
+      waiting.get(entry.target)?.forEach((w) => w.reveal());
       waiting.delete(entry.target);
     }
   },
@@ -53,27 +63,43 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-reveal="heading"]
   const result = reveal({ kind, alreadyShown: isOnScreen(el), reducedMotion: reducedMotion.matches });
   if (result.action !== 'on-enter') continue;
 
-  const targets = targetsOf(el, kind);
-  targets.forEach((t) => setPose(t, result.from));
+  targetsOf(el, kind).forEach((t) => setPose(t, result.from));
+  // A heading held below its clipping parent is never seen to intersect, so watch the parent.
+  const trigger = kind === 'heading' ? (el.parentElement ?? el) : el;
 
-  waiting.set(el, () => {
-    targets.forEach((t, i) => {
-      const delay = i * result.stagger;
-      t.style.transition = ['opacity', 'transform']
-        .map((p) => `${p} ${result.duration}s ${result.ease} ${delay}s`)
-        .join(', ');
-      setPose(t, result.end);
-      window.setTimeout(() => clear(t), (result.duration + delay) * 1000 + 50);
-    });
+  // Items that arrive while the group waits start where their siblings do.
+  const arrivals = new MutationObserver((records) => {
+    for (const { addedNodes } of records)
+      for (const node of addedNodes) if (node instanceof HTMLElement && node.parentElement === el) setPose(node, result.from);
   });
-  observer.observe(el);
+  if (kind === 'items') arrivals.observe(el, { childList: true });
+
+  const entry: Waiting = {
+    reveal: () => {
+      arrivals.disconnect();
+      targetsOf(el, kind).forEach((t, i) => {
+        const delay = i * result.stagger;
+        t.style.transition = ['opacity', 'transform']
+          .map((p) => `${p} ${result.duration}s ${result.ease} ${delay}s`)
+          .join(', ');
+        setPose(t, result.end);
+        window.setTimeout(() => clear(t), (result.duration + delay) * 1000 + 50);
+      });
+    },
+    release: () => {
+      arrivals.disconnect();
+      targetsOf(el, kind).forEach(clear);
+    },
+  };
+  waiting.set(trigger, [...(waiting.get(trigger) ?? []), entry]);
+  observer.observe(trigger);
 }
 
 reducedMotion.addEventListener('change', () => {
   if (!reducedMotion.matches) return;
-  for (const el of waiting.keys()) {
-    observer.unobserve(el);
-    targetsOf(el as HTMLElement, (el as HTMLElement).dataset.reveal as RevealKind).forEach(clear);
+  for (const [trigger, entries] of waiting) {
+    observer.unobserve(trigger);
+    entries.forEach((w) => w.release());
   }
   waiting.clear();
 });
