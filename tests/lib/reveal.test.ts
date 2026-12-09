@@ -44,6 +44,12 @@ describe('the reveal rule', () => {
     }
   });
 
+  it('leaves an item that arrives after its group has revealed visible, with no movement', () => {
+    // LatestPost's card is inserted after a fetch: once its group has been shown,
+    // the card counts as already shown.
+    expect(reveal({ kind: 'items', alreadyShown: true, reducedMotion: false })).toEqual({ action: 'leave', end: VISIBLE });
+  });
+
   it('ends every case fully visible', () => {
     expect(ALL).toHaveLength(12);
     for (const conditions of ALL) expect(reveal(conditions).end).toEqual({ opacity: 1, transform: 'none' });

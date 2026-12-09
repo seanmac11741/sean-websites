@@ -78,11 +78,19 @@ the timing in `REVEAL_TIMING` and `EASE` — retune the site's feel there. The i
 it does not run with reduced motion. The driver `src/components/reveal/driver.ts`, included once from
 `src/layouts/Layout.astro`, handles `heading` / `items`: it asks the rule per element (on screen when it
 starts = already shown), holds `on-enter` targets at `from`, reveals them with CSS transitions when an
-IntersectionObserver sees them pass `REVEAL_TIMING.enterAt`, then removes its inline styles; turning
-reduced motion on shows anything still waiting. Content is visible by default: nothing needs a script
+IntersectionObserver sees them (a heading: its clipping parent) pass `REVEAL_TIMING.enterAt`, then
+removes its inline styles; children added to an `items` group while it waits are held with it (later
+ones are left alone), and turning reduced motion on shows anything still waiting. Content is visible by default: nothing needs a script
 to appear. A new section gets its reveal from the attributes alone. The Hero uses the intro (name 0,
 tagline and photo 1, buttons 2 and 3, socials 4) and has no animation code; its typewriter starts at
-once and shows a static title under reduced motion. Tests: `tests/lib/reveal.test.ts`.
+once and shows a static title under reduced motion. Every other homepage section is markup only:
+About (heading; text + photo as `items`; the three highlights as `items`), LatestPost (heading;
+`#latest-post-content` as `items`, so the fetched card reveals with it), Presentations (heading; cards),
+Tools (heading; Tool Cards) and the Footer (heading; the rest as `items`). Their scripts keep only what
+isn't a reveal (About's timer, weather and hover cards; LatestPost's fetch). The Nav has no GSAP: it sets
+`data-scrolled` past 60 px (CSS gives the backdrop) and `setMenuOpen(open)` opens and closes the mobile
+menu, the hamburger's cross following `aria-expanded` in CSS. The homepage loads no GSAP or ScrollTrigger
+(`tests/built-pages.test.ts` checks the build). Tests: `tests/lib/reveal.test.ts`.
 
 **Tool previews:** the pure **preview playback rule** `previewPlayback({ onScreen, tabVisible,
 reducedMotion, hovered })` (`src/lib/showcase/playback.ts`) returns `{ state: 'still' }` with reduced motion
@@ -192,7 +200,7 @@ playing itself and step a Playhead through those Steps with `playback.ts`'s `for
 
 - **Framework:** Astro 5 (static output, no SSR)
 - **Styling:** Tailwind CSS 4 (via `@tailwindcss/vite` plugin — no `tailwind.config.ts`, config lives in `src/styles/global.css` using `@theme`)
-- **Animations:** GSAP 3 + ScrollTrigger
+- **Animations:** the Reveal module (CSS transitions, homepage); GSAP 3 only on the Flowstate Timer and RPS Royale pages
 - **3D:** three.js (Speed Cubing)
 - **Runtime / PM:** Bun
 - **Testing:** Vitest

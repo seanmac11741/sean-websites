@@ -112,6 +112,23 @@ describe('built pages', () => {
     },
   );
 
+  // Every homepage section reveals through the Reveal driver, so the homepage needs no GSAP
+  // (and no ScrollTrigger) at all. GSAP's core names ScrollTrigger, so matching `gsap` covers both.
+  const GSAP = /ScrollTrigger|GreenSock|gsap/;
+
+  it('the homepage loads no GSAP or ScrollTrigger, even later', () => {
+    const home = pages.find((p) => p.route === '/')!;
+    const offenders = loadedCode(home.file, true)
+      .filter(({ code }) => GSAP.test(code))
+      .map(({ file }) => file);
+    expect(offenders).toEqual([]);
+  });
+
+  it('a page that animates with GSAP does load it (so the check above can see it)', () => {
+    const royale = pages.find((p) => p.route === '/tools/rps-royale')!;
+    expect(loadedCode(royale.file).some(({ code }) => GSAP.test(code))).toBe(true);
+  });
+
   it('the admin pages do reach Firebase (so the check above can see it)', () => {
     const admin = pages.find((p) => p.route === '/admin');
     expect(admin).toBeDefined();

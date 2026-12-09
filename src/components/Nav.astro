@@ -2,7 +2,7 @@
 import { NAV_LINKS } from '../lib/showcase';
 ---
 
-<nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 px-6 py-4 transition-colors duration-300">
+<nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 px-6 py-4">
   <div class="max-w-6xl mx-auto flex items-center justify-between">
     <a href="/" class="text-white font-bold text-lg tracking-tight hover:text-accent transition-colors duration-200">
       Sean McConnell
@@ -85,65 +85,58 @@ import { NAV_LINKS } from '../lib/showcase';
   </div>
 </nav>
 
-<script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  gsap.registerPlugin(ScrollTrigger);
+<style>
+  #main-nav {
+    transition-property: background-color, backdrop-filter;
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  #main-nav[data-scrolled] {
+    background-color: rgba(10, 10, 15, 0.92);
+    backdrop-filter: blur(12px);
+  }
+  /* The hamburger becomes a cross while the menu is open. */
+  #menu-btn[aria-expanded='true'] .hamburger-line:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+  #menu-btn[aria-expanded='true'] .hamburger-line:nth-child(2) {
+    opacity: 0;
+  }
+  #menu-btn[aria-expanded='true'] .hamburger-line:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #main-nav,
+    .hamburger-line {
+      transition: none;
+    }
+  }
+</style>
 
+<script>
   const nav = document.getElementById('main-nav');
   const menuBtn = document.getElementById('menu-btn');
   const mobileMenu = document.getElementById('mobile-menu');
-  const lines = document.querySelectorAll('.hamburger-line');
+
+  /** The Nav gets its solid backdrop once the page has scrolled this far (px). */
+  const SCROLLED_AT = 60;
 
   if (nav) {
-    ScrollTrigger.create({
-      start: 'top -60',
-      onEnter: () => {
-        gsap.to(nav, {
-          backgroundColor: 'rgba(10, 10, 15, 0.92)',
-          backdropFilter: 'blur(12px)',
-          duration: 0.3,
-          ease: 'power2.out',
-        });
-      },
-      onLeaveBack: () => {
-        gsap.to(nav, {
-          backgroundColor: 'transparent',
-          backdropFilter: 'none',
-          duration: 0.3,
-          ease: 'power2.out',
-        });
-      },
-    });
+    const update = () => nav.toggleAttribute('data-scrolled', window.scrollY > SCROLLED_AT);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
   }
 
   if (menuBtn && mobileMenu) {
-    menuBtn.addEventListener('click', () => {
-      const isOpen = !mobileMenu.classList.contains('hidden');
-      mobileMenu.classList.toggle('hidden');
-      menuBtn.setAttribute('aria-expanded', String(!isOpen));
+    /** Open or close the mobile menu; the hamburger's shape follows `aria-expanded`. */
+    const setMenuOpen = (open: boolean) => {
+      mobileMenu.classList.toggle('hidden', !open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+    };
 
-      if (!isOpen) {
-        gsap.set(lines[0], { transformOrigin: 'center' });
-        gsap.set(lines[2], { transformOrigin: 'center' });
-        gsap.to(lines[0], { rotation: 45, y: 8, duration: 0.25 });
-        gsap.to(lines[1], { opacity: 0, duration: 0.2 });
-        gsap.to(lines[2], { rotation: -45, y: -8, duration: 0.25 });
-      } else {
-        gsap.to(lines[0], { rotation: 0, y: 0, duration: 0.25 });
-        gsap.to(lines[1], { opacity: 1, duration: 0.2 });
-        gsap.to(lines[2], { rotation: 0, y: 0, duration: 0.25 });
-      }
-    });
-
+    menuBtn.addEventListener('click', () => setMenuOpen(mobileMenu.classList.contains('hidden')));
     document.querySelectorAll('.mobile-nav-link').forEach((link) => {
-      link.addEventListener('click', () => {
-        mobileMenu.classList.add('hidden');
-        menuBtn.setAttribute('aria-expanded', 'false');
-        gsap.to(lines[0], { rotation: 0, y: 0, duration: 0.25 });
-        gsap.to(lines[1], { opacity: 1, duration: 0.2 });
-        gsap.to(lines[2], { rotation: 0, y: 0, duration: 0.25 });
-      });
+      link.addEventListener('click', () => setMenuOpen(false));
     });
   }
 </script>
